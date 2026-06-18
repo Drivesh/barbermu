@@ -1,0 +1,2518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Barber Mauritius – Book Your Cut</title>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-storage-compat.js"></script>
+
+<!-- Bootstrap 5 -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Bootstrap Icons -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+
+<style>
+/* ═══════════════════════════════════════════
+   DESIGN TOKENS
+   Palette: Obsidian · Blade Silver · Amber · Cream
+   ═══════════════════════════════════════════ */
+:root {
+  --obsidian:   #0D0D0D;
+  --charcoal:   #1A1A1A;
+  --mid:        #2C2C2C;
+  --blade:      #8C8C8C;
+  --silver:     #C8C8C8;
+  --cream:      #F5F0E8;
+  --amber:      #D4831A;
+  --amber-lt:   #F0A030;
+  --amber-dim:  #7A4800;
+  --white:      #FFFFFF;
+  --danger:     #C0392B;
+  --success:    #27AE60;
+
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-serif:   'DM Serif Display', serif;
+  --font-body:    'DM Sans', sans-serif;
+
+  --radius-sm: 6px;
+  --radius:    12px;
+  --radius-lg: 20px;
+
+  --shadow-card: 0 4px 24px rgba(0,0,0,.45);
+  --shadow-glow: 0 0 0 3px rgba(212,131,26,.35);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  background: var(--obsidian);
+  color: var(--cream);
+  min-height: 100vh;
+  font-size: 15px;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--charcoal); }
+::-webkit-scrollbar-thumb { background: var(--mid); border-radius: 3px; }
+
+/* ── Typography ── */
+h1,h2,h3,h4 { font-family: var(--font-serif); font-weight: 400; }
+.display-brand { font-family: var(--font-display); letter-spacing: .04em; }
+.text-amber   { color: var(--amber) !important; }
+.text-blade   { color: var(--blade) !important; }
+.text-cream   { color: var(--cream) !important; }
+
+/* ── Buttons ── */
+.btn-amber {
+  background: var(--amber);
+  color: var(--white);
+  border: none;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  transition: background .2s, transform .1s;
+}
+.btn-amber:hover  { background: var(--amber-lt); color: var(--white); }
+.btn-amber:active { transform: scale(.97); }
+
+.btn-outline-amber {
+  border: 1.5px solid var(--amber);
+  color: var(--amber);
+  background: transparent;
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  transition: all .2s;
+}
+.btn-outline-amber:hover { background: var(--amber); color: var(--white); }
+
+.btn-ghost {
+  background: rgba(255,255,255,.06);
+  color: var(--cream);
+  border: none;
+  border-radius: var(--radius-sm);
+  transition: background .2s;
+}
+.btn-ghost:hover { background: rgba(255,255,255,.12); color: var(--white); }
+
+/* ── Cards ── */
+.card-dark {
+  background: var(--charcoal);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+}
+.card-mid {
+  background: var(--mid);
+  border: 1px solid rgba(255,255,255,.06);
+  border-radius: var(--radius);
+}
+
+/* ── Forms ── */
+.form-control-dark,
+.form-select-dark {
+  background: var(--mid);
+  border: 1px solid rgba(255,255,255,.12);
+  color: var(--cream);
+  border-radius: var(--radius-sm);
+  transition: border-color .2s, box-shadow .2s;
+}
+.form-control-dark::placeholder { color: var(--blade); }
+.form-control-dark:focus,
+.form-select-dark:focus {
+  background: var(--mid);
+  color: var(--cream);
+  border-color: var(--amber);
+  box-shadow: var(--shadow-glow);
+  outline: none;
+}
+.form-select-dark option { background: var(--mid); color: var(--cream); }
+.form-label { color: var(--silver); font-size: .82rem; font-weight: 500; letter-spacing: .03em; text-transform: uppercase; }
+
+/* ── Nav ── */
+#mainNav {
+  background: rgba(13,13,13,.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(212,131,26,.25);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+.nav-logo {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  letter-spacing: .06em;
+  color: var(--cream);
+  text-decoration: none;
+}
+.nav-logo span { color: var(--amber); }
+
+/* ── Hero ── */
+#heroSection {
+  background: linear-gradient(165deg, #0D0D0D 55%, #1a0f00 100%);
+  min-height: 88vh;
+  display: flex;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+#heroSection::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.hero-scissor {
+  font-size: 11rem;
+  line-height: 1;
+  color: rgba(212,131,26,.08);
+  position: absolute;
+  right: -2rem;
+  top: 50%;
+  transform: translateY(-50%) rotate(-15deg);
+  pointer-events: none;
+  font-family: var(--font-display);
+}
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 10vw, 8rem);
+  line-height: .95;
+  letter-spacing: .02em;
+  color: var(--cream);
+}
+.hero-title span { color: var(--amber); display: block; }
+.hero-sub {
+  font-size: 1.1rem;
+  color: var(--blade);
+  max-width: 480px;
+  line-height: 1.7;
+}
+.search-hero {
+  background: var(--charcoal);
+  border: 1.5px solid rgba(212,131,26,.3);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  box-shadow: 0 8px 40px rgba(0,0,0,.6);
+}
+.search-hero input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--cream);
+  padding: .9rem 1.2rem;
+  font-family: var(--font-body);
+  font-size: 1rem;
+}
+.search-hero input::placeholder { color: var(--blade); }
+.search-hero input:focus { outline: none; }
+.search-hero button {
+  background: var(--amber);
+  border: none;
+  color: white;
+  padding: .9rem 1.4rem;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: background .2s;
+}
+.search-hero button:hover { background: var(--amber-lt); }
+
+/* ── Stat pills ── */
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  background: rgba(212,131,26,.12);
+  border: 1px solid rgba(212,131,26,.25);
+  border-radius: 99px;
+  padding: .35rem .9rem;
+  font-size: .82rem;
+  color: var(--amber-lt);
+  font-weight: 500;
+}
+
+/* ── Section headers ── */
+.section-eyebrow {
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.section-divider {
+  width: 48px;
+  height: 3px;
+  background: var(--amber);
+  border-radius: 2px;
+  margin: .6rem 0 1.2rem;
+}
+
+/* ── Barber cards ── */
+.barber-card {
+  background: var(--charcoal);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: transform .25s, box-shadow .25s, border-color .25s;
+  cursor: pointer;
+}
+.barber-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 40px rgba(0,0,0,.55);
+  border-color: rgba(212,131,26,.4);
+}
+.barber-card-banner {
+  height: 130px;
+  object-fit: cover;
+  width: 100%;
+  background: var(--mid);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.barber-card-banner img { width: 100%; height: 100%; object-fit: cover; }
+.barber-card-body { padding: 1rem 1.1rem 1.2rem; }
+.barber-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 3px solid var(--amber);
+  object-fit: cover;
+  background: var(--mid);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-top: -44px;
+  margin-bottom: .6rem;
+  background: var(--charcoal);
+}
+.barber-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.barber-avatar i { font-size: 1.6rem; color: var(--blade); }
+.badge-open { background: rgba(39,174,96,.18); color: #6ddb9e; border: 1px solid rgba(39,174,96,.3); font-size: .72rem; font-weight: 600; }
+.badge-closed { background: rgba(192,57,43,.15); color: #e07070; border: 1px solid rgba(192,57,43,.3); font-size: .72rem; font-weight: 600; }
+.rating-star { color: var(--amber); font-size: .8rem; }
+
+/* ── Page sections ── */
+.page-section { padding: 5rem 0; }
+
+/* ── Floating action strip ── */
+.action-strip {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+}
+
+/* ── Modal overrides ── */
+.modal-content {
+  background: var(--charcoal);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: var(--radius-lg);
+  color: var(--cream);
+}
+.modal-header {
+  border-bottom: 1px solid rgba(255,255,255,.07);
+  padding: 1.2rem 1.5rem;
+}
+.modal-footer {
+  border-top: 1px solid rgba(255,255,255,.07);
+}
+.modal-title { font-family: var(--font-serif); font-size: 1.4rem; }
+.btn-close { filter: invert(1); }
+
+/* ── Toast ── */
+.toast-container { z-index: 9999 !important; }
+.toast-dark {
+  background: var(--mid);
+  border: 1px solid rgba(255,255,255,.09);
+  color: var(--cream);
+  border-radius: var(--radius-sm);
+}
+
+/* ── Steps indicator ── */
+.step-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--mid);
+  border: 2px solid var(--blade);
+  transition: all .2s;
+}
+.step-dot.active { background: var(--amber); border-color: var(--amber); }
+.step-dot.done   { background: var(--success); border-color: var(--success); }
+
+/* ── Time slot grid ── */
+.time-slot {
+  background: var(--mid);
+  border: 1.5px solid rgba(255,255,255,.08);
+  border-radius: var(--radius-sm);
+  padding: .45rem .7rem;
+  font-size: .84rem;
+  cursor: pointer;
+  transition: all .15s;
+  text-align: center;
+  color: var(--cream);
+  user-select: none;
+}
+.time-slot:hover { border-color: var(--amber); color: var(--amber); }
+.time-slot.selected { background: var(--amber); border-color: var(--amber); color: var(--white); font-weight: 600; }
+.time-slot.booked   { background: rgba(255,255,255,.04); border-color: transparent; color: var(--blade); cursor: not-allowed; text-decoration: line-through; }
+
+/* ── Service list ── */
+.service-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: .8rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--mid);
+  border: 1px solid rgba(255,255,255,.06);
+  margin-bottom: .5rem;
+}
+.service-price { color: var(--amber); font-weight: 600; }
+
+/* ── Admin sidebar ── */
+.admin-sidebar {
+  background: var(--charcoal);
+  border-right: 1px solid rgba(255,255,255,.07);
+  min-height: calc(100vh - 60px);
+  padding: 1.5rem 0;
+}
+.admin-nav-link {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .7rem 1.5rem;
+  color: var(--blade);
+  text-decoration: none;
+  font-weight: 500;
+  border-left: 3px solid transparent;
+  transition: all .15s;
+}
+.admin-nav-link:hover { color: var(--cream); background: rgba(255,255,255,.04); }
+.admin-nav-link.active { color: var(--amber); border-left-color: var(--amber); background: rgba(212,131,26,.08); }
+
+/* ── Photo gallery ── */
+.photo-thumb {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: opacity .2s;
+}
+.photo-thumb:hover { opacity: .8; }
+.upload-zone {
+  border: 2px dashed rgba(212,131,26,.35);
+  border-radius: var(--radius);
+  padding: 2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+  background: rgba(212,131,26,.04);
+}
+.upload-zone:hover { border-color: var(--amber); background: rgba(212,131,26,.08); }
+
+/* ── Hours grid ── */
+.hours-row {
+  display: grid;
+  grid-template-columns: 110px 1fr 1fr auto;
+  gap: .6rem;
+  align-items: center;
+  padding: .5rem 0;
+  border-bottom: 1px solid rgba(255,255,255,.05);
+}
+
+/* ── Profile page ── */
+#profilePage .profile-hero {
+  height: 220px;
+  background: linear-gradient(to bottom, var(--mid), var(--charcoal));
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  overflow: hidden;
+  position: relative;
+}
+#profilePage .profile-hero img { width: 100%; height: 100%; object-fit: cover; }
+#profilePage .profile-logo {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  border: 4px solid var(--amber);
+  background: var(--charcoal);
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  margin-top: -40px;
+  box-shadow: 0 4px 20px rgba(0,0,0,.5);
+}
+#profilePage .profile-logo img { width: 100%; height: 100%; object-fit: cover; }
+#profilePage .profile-logo i { font-size: 2.2rem; color: var(--blade); }
+
+/* ── Booking confirmation ── */
+.confirmation-card {
+  background: linear-gradient(135deg, var(--charcoal), #1f1200);
+  border: 1.5px solid rgba(212,131,26,.4);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  text-align: center;
+}
+
+/* ── Loading spinner ── */
+.spinner-amber { color: var(--amber) !important; }
+
+/* ── WhatsApp button ── */
+.btn-whatsapp {
+  background: #25D366;
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  transition: background .2s;
+}
+.btn-whatsapp:hover { background: #20b858; color: white; }
+
+/* ── Views toggle ── */
+.view-section { display: none; }
+.view-section.active { display: block; }
+
+/* ── Tabs ── */
+.nav-tabs-dark .nav-link {
+  color: var(--blade);
+  border: none;
+  border-bottom: 2.5px solid transparent;
+  background: transparent;
+  font-weight: 500;
+  padding: .65rem 1rem;
+}
+.nav-tabs-dark .nav-link:hover { color: var(--cream); }
+.nav-tabs-dark .nav-link.active { color: var(--amber); border-bottom-color: var(--amber); background: transparent; }
+.nav-tabs-dark { border-bottom: 1px solid rgba(255,255,255,.07); }
+
+/* ── Footer ── */
+footer {
+  background: var(--charcoal);
+  border-top: 1px solid rgba(255,255,255,.06);
+  padding: 3rem 0 2rem;
+  color: var(--blade);
+  font-size: .9rem;
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .hero-title { font-size: 3.2rem; }
+  .hero-scissor { font-size: 6rem; }
+  .hours-row { grid-template-columns: 90px 1fr 1fr auto; gap: .4rem; font-size: .8rem; }
+  .admin-sidebar { min-height: auto; border-right: none; border-bottom: 1px solid rgba(255,255,255,.07); }
+}
+
+/* ── Animations ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-up { animation: fadeUp .45s ease both; }
+.fade-up-d1 { animation-delay: .1s; }
+.fade-up-d2 { animation-delay: .2s; }
+.fade-up-d3 { animation-delay: .3s; }
+
+/* ── Utility ── */
+.cursor-pointer { cursor: pointer; }
+.fw-600 { font-weight: 600; }
+.gap-1half { gap: .75rem !important; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     FIREBASE CONFIG BANNER (first-time setup)
+     ═══════════════════════════════════════ -->
+<div id="configBanner" class="d-none">
+  <div style="background:linear-gradient(90deg,#7A4800,#D4831A); padding:.8rem 1.2rem; text-align:center; font-size:.87rem; color:white; display:flex; align-items:center; justify-content:center; gap:.8rem; flex-wrap:wrap;">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <strong>Firebase not configured.</strong>
+    <span>Enter your Firebase project credentials to enable all features.</span>
+    <button class="btn btn-sm btn-amber" onclick="showConfigModal()">Configure Now</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     NAVBAR
+     ═══════════════════════════════════════ -->
+<nav id="mainNav" class="py-2 px-3 d-flex align-items-center justify-content-between">
+  <a href="#" class="nav-logo" onclick="showView('home')">BARBER<span>MU</span></a>
+
+  <div class="d-flex align-items-center gap-2">
+    <button class="btn btn-ghost btn-sm px-3" onclick="showView('search')">
+      <i class="bi bi-search me-1"></i><span class="d-none d-sm-inline">Find Barbers</span>
+    </button>
+    <div id="navGuest">
+      <button class="btn btn-outline-amber btn-sm px-3" onclick="openAuthModal('login')">Sign In</button>
+    </div>
+    <div id="navUser" class="d-none">
+      <div class="dropdown">
+        <button class="btn btn-ghost btn-sm px-3 dropdown-toggle" data-bs-toggle="dropdown">
+          <i class="bi bi-person-circle me-1"></i><span id="navUserName" class="d-none d-sm-inline"></span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end" style="background:var(--charcoal);border-color:rgba(255,255,255,.1);">
+          <li><a class="dropdown-item text-cream" href="#" onclick="showView('dashboard')"><i class="bi bi-shop me-2 text-amber"></i>My Dashboard</a></li>
+          <li><a class="dropdown-item text-cream" href="#" onclick="showView('admin')"><i class="bi bi-shield-check me-2 text-amber"></i>Admin Panel</a></li>
+          <li><hr class="dropdown-divider" style="border-color:rgba(255,255,255,.1)"></li>
+          <li><a class="dropdown-item text-cream" href="#" onclick="signOutUser()"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════
+     VIEWS CONTAINER
+     ═══════════════════════════════════════ -->
+
+<!-- HOME VIEW -->
+<div id="view-home" class="view-section active">
+
+  <!-- Hero -->
+  <section id="heroSection">
+    <div class="container py-5 position-relative" style="z-index:2">
+      <div class="row align-items-center gy-5">
+        <div class="col-lg-7">
+          <div class="stat-pill mb-4 fade-up"><i class="bi bi-scissors"></i> Mauritius's Barber Network</div>
+          <h1 class="hero-title fade-up fade-up-d1">SHARP<span>CUTS.</span>BOOKED.</h1>
+          <p class="hero-sub mt-3 mb-4 fade-up fade-up-d2">Discover top barbers across Mauritius. Book your appointment in 60 seconds, get confirmed via WhatsApp.</p>
+          <div class="search-hero fade-up fade-up-d3" style="max-width:500px">
+            <input type="text" id="heroSearch" placeholder="Search by area, barber name…" onkeydown="if(event.key==='Enter')doHeroSearch()">
+            <button onclick="doHeroSearch()"><i class="bi bi-search"></i></button>
+          </div>
+          <div class="d-flex gap-4 mt-4 fade-up" style="animation-delay:.4s">
+            <div><div class="fw-600 text-cream fs-5" id="statBarbers">—</div><div class="text-blade" style="font-size:.8rem">Barber Shops</div></div>
+            <div style="border-left:1px solid rgba(255,255,255,.1);padding-left:1.5rem"><div class="fw-600 text-cream fs-5" id="statBookings">—</div><div class="text-blade" style="font-size:.8rem">Bookings Made</div></div>
+          </div>
+        </div>
+        <div class="col-lg-5 d-none d-lg-flex justify-content-end">
+          <div style="position:relative;width:320px;height:360px">
+            <div class="card-dark p-3" style="position:absolute;top:0;left:0;width:260px;transform:rotate(-3deg);">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <div style="width:36px;height:36px;border-radius:50%;background:var(--mid);display:flex;align-items:center;justify-content:center;"><i class="bi bi-scissors text-amber"></i></div>
+                <div><div class="fw-600" style="font-size:.9rem">Classic Cut</div><div style="font-size:.75rem;color:var(--blade)">Rose Hill</div></div>
+              </div>
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="badge badge-open rounded-pill">Open Now</span>
+                <span class="text-amber fw-600">Rs 350</span>
+              </div>
+            </div>
+            <div class="card-dark p-3" style="position:absolute;bottom:0;right:0;width:240px;transform:rotate(2deg);">
+              <div style="font-size:.75rem;color:var(--blade);margin-bottom:.4rem">NEXT SLOT</div>
+              <div class="fw-600">Today, 2:30 PM</div>
+              <div class="d-flex gap-1 mt-2">
+                <span class="time-slot selected" style="font-size:.75rem;">2:30</span>
+                <span class="time-slot" style="font-size:.75rem;">3:00</span>
+                <span class="time-slot booked" style="font-size:.75rem;">3:30</span>
+              </div>
+            </div>
+            <div class="hero-scissor">✂</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Barbers -->
+  <section class="page-section">
+    <div class="container">
+      <div class="section-eyebrow">Discover</div>
+      <h2 class="mb-1" style="font-size:2rem">Featured Barbers</h2>
+      <div class="section-divider"></div>
+
+      <div class="d-flex align-items-center gap-3 mb-4 flex-wrap">
+        <select class="form-select-dark form-select form-select-sm" style="width:auto" onchange="filterBarbers(this.value)" id="regionFilter">
+          <option value="">All Regions</option>
+          <option>Port Louis</option><option>Rose Hill</option><option>Curepipe</option>
+          <option>Quatre Bornes</option><option>Vacoas</option><option>Beau Bassin</option>
+          <option>Mahebourg</option><option>Grand Baie</option><option>Flic en Flac</option>
+          <option>Triolet</option><option>Goodlands</option>
+        </select>
+        <select class="form-select-dark form-select form-select-sm" style="width:auto" onchange="sortBarbers(this.value)" id="sortFilter">
+          <option value="newest">Newest First</option>
+          <option value="rating">Top Rated</option>
+          <option value="name">A–Z</option>
+        </select>
+      </div>
+
+      <div class="row g-3" id="barbersGrid">
+        <div class="col-12 text-center py-5">
+          <div class="spinner-border spinner-amber" role="status"></div>
+          <div class="mt-2 text-blade">Loading barbers…</div>
+        </div>
+      </div>
+
+      <div class="text-center mt-4" id="loadMoreWrap" style="display:none!important">
+        <button class="btn btn-outline-amber" onclick="loadMoreBarbers()">Load More</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="page-section" style="background:var(--charcoal)">
+    <div class="container">
+      <div class="section-eyebrow text-center">Simple Process</div>
+      <h2 class="text-center mb-1" style="font-size:2rem">How It Works</h2>
+      <div class="section-divider mx-auto text-center"></div>
+      <div class="row g-4 mt-2">
+        <div class="col-md-4">
+          <div class="card-dark p-4 h-100 text-center">
+            <div style="width:56px;height:56px;border-radius:50%;background:rgba(212,131,26,.15);border:2px solid rgba(212,131,26,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:1.6rem">🔍</div>
+            <h5 class="mb-2">Search</h5>
+            <p class="text-blade mb-0" style="font-size:.9rem">Browse barbers by area. View photos, services, prices & ratings.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card-dark p-4 h-100 text-center" style="border-color:rgba(212,131,26,.3)">
+            <div style="width:56px;height:56px;border-radius:50%;background:rgba(212,131,26,.15);border:2px solid rgba(212,131,26,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:1.6rem">📅</div>
+            <h5 class="mb-2">Book</h5>
+            <p class="text-blade mb-0" style="font-size:.9rem">Pick your service, choose a time slot, and confirm your appointment.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card-dark p-4 h-100 text-center">
+            <div style="width:56px;height:56px;border-radius:50%;background:rgba(212,131,26,.15);border:2px solid rgba(212,131,26,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:1.6rem">💬</div>
+            <h5 class="mb-2">Confirm</h5>
+            <p class="text-blade mb-0" style="font-size:.9rem">Get your booking details on WhatsApp. Show up, look sharp.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Register -->
+  <section class="page-section">
+    <div class="container">
+      <div class="card-dark p-5 text-center" style="background:linear-gradient(135deg,var(--charcoal) 60%,#1f1200);border-color:rgba(212,131,26,.3)">
+        <div style="font-size:2.5rem mb-2">✂️</div>
+        <h2 class="mb-2" style="font-size:2rem">Are You a Barber?</h2>
+        <p class="text-blade mb-4" style="max-width:480px;margin:0 auto 1.5rem">List your shop for free. Get discovered by customers across Mauritius. Manage your schedule in one place.</p>
+        <button class="btn btn-amber px-4 py-2 fs-6" onclick="openRegisterBarber()">Register Your Shop — It's Free</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="row gy-4">
+        <div class="col-md-4">
+          <div class="nav-logo mb-2" style="font-size:1.4rem">BARBER<span style="color:var(--amber)">MU</span></div>
+          <p style="font-size:.85rem;color:var(--blade)">The definitive barber booking platform for Mauritius. Quality cuts, zero hassle.</p>
+        </div>
+        <div class="col-md-4">
+          <div class="fw-600 text-cream mb-2" style="font-size:.85rem;text-transform:uppercase;letter-spacing:.08em">For Customers</div>
+          <ul class="list-unstyled" style="font-size:.85rem">
+            <li class="mb-1"><a href="#" class="text-blade text-decoration-none hover-amber">Find Barbers</a></li>
+            <li class="mb-1"><a href="#" class="text-blade text-decoration-none">How to Book</a></li>
+          </ul>
+        </div>
+        <div class="col-md-4">
+          <div class="fw-600 text-cream mb-2" style="font-size:.85rem;text-transform:uppercase;letter-spacing:.08em">For Barbers</div>
+          <ul class="list-unstyled" style="font-size:.85rem">
+            <li class="mb-1"><a href="#" class="text-blade text-decoration-none" onclick="openRegisterBarber()">Register My Shop</a></li>
+            <li class="mb-1"><a href="#" class="text-blade text-decoration-none" onclick="showView('dashboard')">Dashboard</a></li>
+          </ul>
+        </div>
+      </div>
+      <hr style="border-color:rgba(255,255,255,.07);margin:2rem 0 1rem">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div style="font-size:.8rem">© 2025 BarberMU. Built for Mauritius 🇲🇺</div>
+        <div style="font-size:.8rem;color:var(--blade)">Version 1.0</div>
+      </div>
+    </div>
+  </footer>
+</div><!-- /view-home -->
+
+
+<!-- SEARCH VIEW -->
+<div id="view-search" class="view-section">
+  <div class="container py-4">
+    <div class="d-flex align-items-center gap-3 mb-4 flex-wrap">
+      <button class="btn btn-ghost btn-sm" onclick="showView('home')"><i class="bi bi-arrow-left me-1"></i>Back</button>
+      <h4 class="mb-0">Find a Barber</h4>
+    </div>
+    <div class="search-hero mb-4" style="max-width:600px">
+      <input type="text" id="searchInput" placeholder="Search by name, area, service…">
+      <button onclick="doSearch()"><i class="bi bi-search"></i></button>
+    </div>
+    <div class="d-flex gap-2 mb-4 flex-wrap">
+      <select class="form-select-dark form-select form-select-sm" style="width:auto" id="searchRegion">
+        <option value="">All Regions</option>
+        <option>Port Louis</option><option>Rose Hill</option><option>Curepipe</option>
+        <option>Quatre Bornes</option><option>Vacoas</option><option>Beau Bassin</option>
+        <option>Mahebourg</option><option>Grand Baie</option><option>Flic en Flac</option>
+        <option>Triolet</option><option>Goodlands</option>
+      </select>
+      <button class="btn btn-amber btn-sm px-3" onclick="doSearch()">Search</button>
+    </div>
+    <div class="row g-3" id="searchGrid">
+      <div class="col-12 text-center py-4 text-blade">Enter a search term above or browse all barbers.</div>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE VIEW -->
+<div id="view-profile" class="view-section">
+  <div id="profilePage" class="container py-4">
+    <!-- dynamically rendered -->
+  </div>
+</div>
+
+<!-- DASHBOARD VIEW (Barber) -->
+<div id="view-dashboard" class="view-section">
+  <div class="d-flex" style="min-height:calc(100vh - 60px)">
+    <!-- Sidebar -->
+    <div class="admin-sidebar col-auto d-none d-md-block" style="width:220px">
+      <a href="#" class="admin-nav-link active" onclick="dashTab('overview',this)"><i class="bi bi-grid"></i> Overview</a>
+      <a href="#" class="admin-nav-link" onclick="dashTab('bookings',this)"><i class="bi bi-calendar3"></i> Bookings</a>
+      <a href="#" class="admin-nav-link" onclick="dashTab('services',this)"><i class="bi bi-scissors"></i> Services</a>
+      <a href="#" class="admin-nav-link" onclick="dashTab('hours',this)"><i class="bi bi-clock"></i> Hours</a>
+      <a href="#" class="admin-nav-link" onclick="dashTab('photos',this)"><i class="bi bi-images"></i> Photos</a>
+      <a href="#" class="admin-nav-link" onclick="dashTab('profile',this)"><i class="bi bi-pencil-square"></i> Shop Profile</a>
+    </div>
+    <!-- Mobile tabs -->
+    <div class="w-100">
+      <div class="d-md-none px-3 pt-3 pb-1">
+        <select class="form-select-dark form-select form-select-sm" onchange="dashTabMobile(this.value)">
+          <option value="overview">Overview</option>
+          <option value="bookings">Bookings</option>
+          <option value="services">Services</option>
+          <option value="hours">Hours</option>
+          <option value="photos">Photos</option>
+          <option value="profile">Shop Profile</option>
+        </select>
+      </div>
+      <div class="p-4" id="dashContent">
+        <div class="text-center py-5"><div class="spinner-border spinner-amber"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN VIEW -->
+<div id="view-admin" class="view-section">
+  <div class="d-flex" style="min-height:calc(100vh - 60px)">
+    <div class="admin-sidebar col-auto d-none d-md-block" style="width:220px">
+      <a href="#" class="admin-nav-link active" onclick="adminTab('barbers',this)"><i class="bi bi-shop"></i> All Barbers</a>
+      <a href="#" class="admin-nav-link" onclick="adminTab('bookings',this)"><i class="bi bi-calendar3"></i> All Bookings</a>
+      <a href="#" class="admin-nav-link" onclick="adminTab('users',this)"><i class="bi bi-people"></i> Users</a>
+      <a href="#" class="admin-nav-link" onclick="adminTab('stats',this)"><i class="bi bi-bar-chart"></i> Stats</a>
+    </div>
+    <div class="w-100 p-4" id="adminContent">
+      <div class="text-center py-5"><div class="spinner-border spinner-amber"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MODALS
+     ═══════════════════════════════════════ -->
+
+<!-- AUTH MODAL -->
+<div class="modal fade" id="authModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="authModalTitle">Sign In</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <ul class="nav nav-tabs nav-tabs-dark mb-4" id="authTabs">
+          <li class="nav-item"><a class="nav-link active" href="#" onclick="switchAuthTab('login',this)">Sign In</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" onclick="switchAuthTab('register',this)">Create Account</a></li>
+        </ul>
+
+        <div id="authLogin">
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control form-control-dark" id="loginEmail" placeholder="your@email.com">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-control form-control-dark" id="loginPassword" placeholder="••••••••">
+          </div>
+          <button class="btn btn-amber w-100 py-2" onclick="loginUser()">Sign In</button>
+          <div class="text-center mt-3">
+            <a href="#" class="text-blade" style="font-size:.85rem" onclick="resetPassword()">Forgot password?</a>
+          </div>
+        </div>
+
+        <div id="authRegister" class="d-none">
+          <div class="mb-3">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-control form-control-dark" id="regName" placeholder="Your name">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control form-control-dark" id="regEmail" placeholder="your@email.com">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-control form-control-dark" id="regPassword" placeholder="Min. 6 characters">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">I am a…</label>
+            <select class="form-select form-select-dark" id="regRole">
+              <option value="customer">Customer</option>
+              <option value="barber">Barber / Shop Owner</option>
+            </select>
+          </div>
+          <button class="btn btn-amber w-100 py-2" onclick="registerUser()">Create Account</button>
+        </div>
+
+        <div id="authError" class="alert mt-3 d-none" style="background:rgba(192,57,43,.2);border:1px solid rgba(192,57,43,.4);color:#e07070;border-radius:8px;font-size:.87rem"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER BARBER MODAL -->
+<div class="modal fade" id="registerBarberModal" tabindex="-1" data-bs-backdrop="static">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Register Your Barber Shop</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+
+        <!-- Steps indicator -->
+        <div class="d-flex align-items-center justify-content-center gap-2 mb-4">
+          <div class="step-dot active" id="regStep1dot"></div>
+          <div style="width:40px;height:1px;background:rgba(255,255,255,.15)"></div>
+          <div class="step-dot" id="regStep2dot"></div>
+          <div style="width:40px;height:1px;background:rgba(255,255,255,.15)"></div>
+          <div class="step-dot" id="regStep3dot"></div>
+        </div>
+
+        <!-- Step 1: Basic Info -->
+        <div id="regStep1">
+          <h6 class="text-amber mb-3"><i class="bi bi-shop me-2"></i>Step 1 — Shop Details</h6>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Shop Name *</label>
+              <input type="text" class="form-control form-control-dark" id="rShopName" placeholder="e.g. Kings Barbershop">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Owner / Contact Name *</label>
+              <input type="text" class="form-control form-control-dark" id="rOwnerName" placeholder="Your name">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Phone (with country code) *</label>
+              <input type="tel" class="form-control form-control-dark" id="rPhone" placeholder="+230 5XXX XXXX">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">WhatsApp Number</label>
+              <input type="tel" class="form-control form-control-dark" id="rWhatsapp" placeholder="+230 5XXX XXXX">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Address *</label>
+              <input type="text" class="form-control form-control-dark" id="rAddress" placeholder="Street address">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Region / Area *</label>
+              <select class="form-select form-select-dark" id="rRegion">
+                <option value="">Select region</option>
+                <option>Port Louis</option><option>Rose Hill</option><option>Curepipe</option>
+                <option>Quatre Bornes</option><option>Vacoas</option><option>Beau Bassin</option>
+                <option>Mahebourg</option><option>Grand Baie</option><option>Flic en Flac</option>
+                <option>Triolet</option><option>Goodlands</option><option>Other</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Year Established</label>
+              <input type="number" class="form-control form-control-dark" id="rYear" placeholder="2010" min="1950" max="2025">
+            </div>
+            <div class="col-12">
+              <label class="form-label">About Your Shop</label>
+              <textarea class="form-control form-control-dark" id="rAbout" rows="3" placeholder="Tell customers what makes your shop special…"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Services + Hours -->
+        <div id="regStep2" class="d-none">
+          <h6 class="text-amber mb-3"><i class="bi bi-scissors me-2"></i>Step 2 — Services & Hours</h6>
+
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <label class="form-label mb-0">Services & Prices (Rs)</label>
+              <button class="btn btn-outline-amber btn-sm" onclick="addServiceRow()"><i class="bi bi-plus"></i> Add</button>
+            </div>
+            <div id="servicesContainer">
+              <div class="d-flex gap-2 mb-2">
+                <input type="text" class="form-control form-control-dark service-name" placeholder="Service name">
+                <input type="number" class="form-control form-control-dark service-price" placeholder="Price (Rs)" style="max-width:120px">
+                <input type="number" class="form-control form-control-dark service-duration" placeholder="Mins" style="max-width:80px">
+                <button class="btn btn-ghost btn-sm" onclick="removeServiceRow(this)"><i class="bi bi-trash"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <hr style="border-color:rgba(255,255,255,.08)">
+          <label class="form-label mb-3">Opening Hours</label>
+          <div id="hoursContainer">
+            <!-- dynamically built -->
+          </div>
+        </div>
+
+        <!-- Step 3: Logo + Photos -->
+        <div id="regStep3" class="d-none">
+          <h6 class="text-amber mb-3"><i class="bi bi-images me-2"></i>Step 3 — Logo & Photos</h6>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Shop Logo</label>
+              <div class="upload-zone" onclick="document.getElementById('logoFile').click()">
+                <i class="bi bi-upload text-amber fs-4 mb-2 d-block"></i>
+                <div class="text-blade" style="font-size:.87rem">Click to upload logo</div>
+                <div style="font-size:.78rem;color:var(--blade);margin-top:.3rem">JPG, PNG · Max 2MB</div>
+              </div>
+              <input type="file" id="logoFile" class="d-none" accept="image/*" onchange="previewLogo(this)">
+              <div id="logoPreview" class="mt-2"></div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Banner / Cover Photo</label>
+              <div class="upload-zone" onclick="document.getElementById('bannerFile').click()">
+                <i class="bi bi-image text-amber fs-4 mb-2 d-block"></i>
+                <div class="text-blade" style="font-size:.87rem">Click to upload banner</div>
+                <div style="font-size:.78rem;color:var(--blade);margin-top:.3rem">Best: 1200×400px</div>
+              </div>
+              <input type="file" id="bannerFile" class="d-none" accept="image/*" onchange="previewBanner(this)">
+              <div id="bannerPreview" class="mt-2"></div>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Shop Photos (up to 6)</label>
+              <div class="upload-zone" onclick="document.getElementById('shopPhotos').click()">
+                <i class="bi bi-camera text-amber fs-4 mb-2 d-block"></i>
+                <div class="text-blade" style="font-size:.87rem">Upload shop & work photos</div>
+              </div>
+              <input type="file" id="shopPhotos" class="d-none" accept="image/*" multiple onchange="previewShopPhotos(this)">
+              <div id="shopPhotosPreview" class="row g-2 mt-2"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer justify-content-between">
+        <button class="btn btn-ghost" id="regPrevBtn" onclick="regPrev()" style="display:none"><i class="bi bi-arrow-left me-1"></i>Back</button>
+        <div class="ms-auto">
+          <button class="btn btn-amber px-4" id="regNextBtn" onclick="regNext()">Next <i class="bi bi-arrow-right ms-1"></i></button>
+          <button class="btn btn-amber px-4 d-none" id="regSubmitBtn" onclick="submitBarberRegistration()"><i class="bi bi-check-lg me-1"></i>Register Shop</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOOKING MODAL -->
+<div class="modal fade" id="bookingModal" tabindex="-1" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-calendar-plus me-2 text-amber"></i>Book Appointment</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+
+        <!-- Barber summary -->
+        <div class="card-mid p-3 mb-4 d-flex align-items-center gap-3">
+          <div id="bkBarberLogo" style="width:48px;height:48px;border-radius:50%;border:2px solid var(--amber);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+            <i class="bi bi-scissors text-amber"></i>
+          </div>
+          <div>
+            <div class="fw-600" id="bkBarberName">—</div>
+            <div class="text-blade" style="font-size:.82rem" id="bkBarberArea">—</div>
+          </div>
+        </div>
+
+        <!-- Steps -->
+        <div class="mb-3">
+          <label class="form-label">1. Choose a Service</label>
+          <div id="bkServiceList" class="row g-2">
+            <!-- rendered dynamically -->
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">2. Pick a Date</label>
+          <input type="date" class="form-control form-control-dark" id="bkDate" onchange="loadTimeSlots()">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">3. Choose a Time</label>
+          <div id="bkTimeSlots" class="d-flex flex-wrap gap-2">
+            <div class="text-blade" style="font-size:.87rem">Select a date first.</div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">4. Your Details</label>
+          <input type="text" class="form-control form-control-dark mb-2" id="bkCustomerName" placeholder="Full name">
+          <input type="tel" class="form-control form-control-dark mb-2" id="bkCustomerPhone" placeholder="WhatsApp number (+230…)">
+          <textarea class="form-control form-control-dark" id="bkNotes" rows="2" placeholder="Any special requests? (optional)"></textarea>
+        </div>
+
+        <div id="bkError" class="alert d-none" style="background:rgba(192,57,43,.2);border:1px solid rgba(192,57,43,.4);color:#e07070;border-radius:8px;font-size:.87rem"></div>
+      </div>
+      <div class="modal-footer">
+        <div class="d-flex flex-column w-100 gap-2">
+          <div id="bkSummary" class="card-mid p-2 d-none" style="font-size:.85rem">
+            <div class="d-flex justify-content-between"><span class="text-blade">Service:</span><span id="bkSumService">—</span></div>
+            <div class="d-flex justify-content-between"><span class="text-blade">Time:</span><span id="bkSumTime">—</span></div>
+            <div class="d-flex justify-content-between"><span class="text-blade">Price:</span><span class="text-amber fw-600" id="bkSumPrice">—</span></div>
+          </div>
+          <button class="btn btn-amber w-100 py-2" onclick="confirmBooking()"><i class="bi bi-check-circle me-1"></i>Confirm Booking</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOOKING CONFIRMATION MODAL -->
+<div class="modal fade" id="confirmationModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header border-0 pb-0">
+        <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="confirmation-card">
+          <div style="font-size:3rem mb-2">✅</div>
+          <h4 class="mb-2 mt-2">Booking Confirmed!</h4>
+          <p class="text-blade mb-3" style="font-size:.9rem">Your appointment has been saved. Send details to WhatsApp to save the reminder.</p>
+          <div id="confirmDetails" class="text-start card-mid p-3 mb-3" style="font-size:.9rem"></div>
+          <div class="d-flex flex-column gap-2">
+            <button class="btn btn-whatsapp py-2" onclick="sendWhatsApp()"><i class="bi bi-whatsapp me-2"></i>Send to WhatsApp</button>
+            <button class="btn btn-ghost py-1" data-bs-dismiss="modal">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FIREBASE CONFIG MODAL -->
+<div class="modal fade" id="firebaseConfigModal" tabindex="-1" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-gear me-2 text-amber"></i>Firebase Configuration</h5>
+      </div>
+      <div class="modal-body p-4">
+        <p class="text-blade mb-4" style="font-size:.88rem">Paste your Firebase project configuration. <a href="https://console.firebase.google.com" target="_blank" class="text-amber">Get it from Firebase Console</a> → Project Settings → Your Apps → Config.</p>
+        <div class="mb-3"><label class="form-label">API Key</label><input type="text" class="form-control form-control-dark" id="fc_apiKey" placeholder="AIzaSy..."></div>
+        <div class="mb-3"><label class="form-label">Auth Domain</label><input type="text" class="form-control form-control-dark" id="fc_authDomain" placeholder="yourapp.firebaseapp.com"></div>
+        <div class="mb-3"><label class="form-label">Project ID</label><input type="text" class="form-control form-control-dark" id="fc_projectId" placeholder="yourapp-12345"></div>
+        <div class="mb-3"><label class="form-label">Storage Bucket</label><input type="text" class="form-control form-control-dark" id="fc_storageBucket" placeholder="yourapp.appspot.com"></div>
+        <div class="mb-3"><label class="form-label">Messaging Sender ID</label><input type="text" class="form-control form-control-dark" id="fc_messagingSenderId" placeholder="123456789"></div>
+        <div class="mb-3"><label class="form-label">App ID</label><input type="text" class="form-control form-control-dark" id="fc_appId" placeholder="1:123456:web:abc123"></div>
+        <div class="alert" style="background:rgba(212,131,26,.12);border:1px solid rgba(212,131,26,.25);border-radius:8px;font-size:.82rem;color:var(--cream)">
+          <i class="bi bi-info-circle me-1 text-amber"></i>
+          Enable <strong>Email/Password Auth</strong>, <strong>Firestore</strong>, and <strong>Storage</strong> in your Firebase Console.
+          <br>In Firestore rules, start with <em>allow read, write: if request.auth != null;</em> for testing.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-amber px-4" onclick="saveFirebaseConfig()">Save & Connect</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div id="appToast" class="toast toast-dark align-items-center border-0" role="alert">
+    <div class="d-flex">
+      <div class="toast-body d-flex align-items-center gap-2" id="toastBody"></div>
+      <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" style="filter:invert(1)"></button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     JAVASCRIPT
+     ═══════════════════════════════════════ -->
+<script>
+/* ───────────────────────────────────────────
+   APP STATE
+   ─────────────────────────────────────────── */
+let db, auth, storage, currentUser = null;
+let allBarbers = [], filteredBarbers = [];
+let selectedBarber = null, selectedService = null, selectedSlot = null;
+let regCurrentStep = 1;
+let regData = {};
+let photoFiles = { logo: null, banner: null, shop: [] };
+let currentBooking = null;
+
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+
+/* ───────────────────────────────────────────
+   FIREBASE INIT
+   ─────────────────────────────────────────── */
+function initFirebase(cfg) {
+  try {
+    if (!firebase.apps.length) {
+      firebase.initializeApp(cfg);
+    }
+    db      = firebase.firestore();
+    auth    = firebase.auth();
+    storage = firebase.storage();
+
+    auth.onAuthStateChanged(user => {
+      currentUser = user;
+      if (user) {
+        document.getElementById('navGuest').classList.add('d-none');
+        document.getElementById('navUser').classList.remove('d-none');
+        document.getElementById('navUserName').textContent = user.displayName || user.email.split('@')[0];
+      } else {
+        document.getElementById('navGuest').classList.remove('d-none');
+        document.getElementById('navUser').classList.add('d-none');
+      }
+    });
+
+    loadBarbers();
+    loadStats();
+    document.getElementById('configBanner').classList.add('d-none');
+    return true;
+  } catch(e) {
+    console.error('Firebase init failed:', e);
+    return false;
+  }
+}
+
+/* ───────────────────────────────────────────
+   CONFIG MANAGEMENT
+   ─────────────────────────────────────────── */
+function loadSavedConfig() {
+  const cfg = localStorage.getItem('bmFirebaseConfig');
+  if (cfg) {
+    try {
+      const parsed = JSON.parse(cfg);
+      if (parsed.apiKey) {
+        initFirebase(parsed);
+        return;
+      }
+    } catch(e) {}
+  }
+  // No config → show banner
+  document.getElementById('configBanner').classList.remove('d-none');
+  // Still render mock data
+  renderMockBarbers();
+}
+
+function showConfigModal() {
+  const cfg = localStorage.getItem('bmFirebaseConfig');
+  if (cfg) {
+    try {
+      const p = JSON.parse(cfg);
+      ['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId'].forEach(k => {
+        const el = document.getElementById('fc_'+k);
+        if (el) el.value = p[k] || '';
+      });
+    } catch(e) {}
+  }
+  new bootstrap.Modal(document.getElementById('firebaseConfigModal')).show();
+}
+
+function saveFirebaseConfig() {
+  const cfg = {
+    apiKey:            document.getElementById('fc_apiKey').value.trim(),
+    authDomain:        document.getElementById('fc_authDomain').value.trim(),
+    projectId:         document.getElementById('fc_projectId').value.trim(),
+    storageBucket:     document.getElementById('fc_storageBucket').value.trim(),
+    messagingSenderId: document.getElementById('fc_messagingSenderId').value.trim(),
+    appId:             document.getElementById('fc_appId').value.trim()
+  };
+  if (!cfg.apiKey || !cfg.projectId) { toast('❌ API Key and Project ID are required.','danger'); return; }
+  localStorage.setItem('bmFirebaseConfig', JSON.stringify(cfg));
+  const ok = initFirebase(cfg);
+  if (ok) {
+    bootstrap.Modal.getInstance(document.getElementById('firebaseConfigModal'))?.hide();
+    toast('✅ Firebase connected!');
+  } else {
+    toast('❌ Connection failed. Check your credentials.','danger');
+  }
+}
+
+/* ───────────────────────────────────────────
+   VIEW ROUTING
+   ─────────────────────────────────────────── */
+function showView(name) {
+  document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+  const el = document.getElementById('view-'+name);
+  if (el) {
+    el.classList.add('active');
+    window.scrollTo(0,0);
+  }
+  if (name === 'dashboard') loadDashboard();
+  if (name === 'admin') loadAdminPanel();
+  if (name === 'search') { document.getElementById('searchInput').value = ''; loadSearchBarbers(''); }
+}
+
+/* ───────────────────────────────────────────
+   TOAST
+   ─────────────────────────────────────────── */
+function toast(msg, type='success') {
+  const t = document.getElementById('appToast');
+  const body = document.getElementById('toastBody');
+  body.innerHTML = msg;
+  t.style.borderLeft = `3px solid ${type==='danger'?'var(--danger)':type==='warning'?'var(--amber)':'var(--success)'}`;
+  new bootstrap.Toast(t, {delay:3500}).show();
+}
+
+/* ───────────────────────────────────────────
+   MOCK / DEMO DATA (when Firebase not configured)
+   ─────────────────────────────────────────── */
+const MOCK_BARBERS = [
+  { id:'mock1', shopName:'Kings Barbershop', ownerName:'Kevin Ramful', region:'Rose Hill', address:'12 Royal Rd, Rose Hill', phone:'+230 5712 3456', whatsapp:'+230 5712 3456', about:'Classic cuts and modern fades in the heart of Rose Hill.', rating:4.8, reviewCount:42, logoUrl:'', bannerUrl:'', services:[{name:'Classic Haircut',price:350,duration:30},{name:'Fade',price:450,duration:45},{name:'Beard Trim',price:200,duration:20}], hours:{Monday:{open:true,from:'09:00',to:'18:00'},Tuesday:{open:true,from:'09:00',to:'18:00'},Wednesday:{open:true,from:'09:00',to:'18:00'},Thursday:{open:true,from:'09:00',to:'18:00'},Friday:{open:true,from:'09:00',to:'19:00'},Saturday:{open:true,from:'08:00',to:'17:00'},Sunday:{open:false,from:'',to:''}}, verified:true, createdAt:{toDate:()=>new Date('2024-01-15')} },
+  { id:'mock2', shopName:'The Fade Factory', ownerName:'Yan Chen', region:'Port Louis', address:'87 Sir Seewoosagur Ramgoolam St', phone:'+230 5898 7654', whatsapp:'+230 5898 7654', about:'Specialising in skin fades, lineups and hot towel shaves.', rating:4.6, reviewCount:28, logoUrl:'', bannerUrl:'', services:[{name:'Skin Fade',price:500,duration:45},{name:'Lineup',price:250,duration:20},{name:'Hot Towel Shave',price:400,duration:35}], hours:{Monday:{open:true,from:'08:00',to:'17:00'},Tuesday:{open:true,from:'08:00',to:'17:00'},Wednesday:{open:false,from:'',to:''},Thursday:{open:true,from:'08:00',to:'17:00'},Friday:{open:true,from:'08:00',to:'18:00'},Saturday:{open:true,from:'09:00',to:'16:00'},Sunday:{open:false,from:'',to:''}}, verified:true, createdAt:{toDate:()=>new Date('2024-03-10')} },
+  { id:'mock3', shopName:'Precision Cutz', ownerName:'Ravi Sewgolam', region:'Quatre Bornes', address:'Central Market Lane, QB', phone:'+230 5734 5678', whatsapp:'+230 5734 5678', about:'Affordable precision cuts for the whole family.', rating:4.4, reviewCount:61, logoUrl:'', bannerUrl:'', services:[{name:'Kids Cut',price:200,duration:20},{name:'Adult Cut',price:300,duration:30},{name:'Full Service',price:550,duration:60}], hours:{Monday:{open:true,from:'09:00',to:'18:00'},Tuesday:{open:true,from:'09:00',to:'18:00'},Wednesday:{open:true,from:'09:00',to:'18:00'},Thursday:{open:true,from:'09:00',to:'18:00'},Friday:{open:true,from:'09:00',to:'19:00'},Saturday:{open:true,from:'09:00',to:'17:00'},Sunday:{open:true,from:'10:00',to:'14:00'}}, verified:false, createdAt:{toDate:()=>new Date('2024-06-01')} }
+];
+
+function renderMockBarbers() {
+  allBarbers = MOCK_BARBERS;
+  filteredBarbers = [...allBarbers];
+  renderBarberGrid('barbersGrid', filteredBarbers);
+  document.getElementById('statBarbers').textContent = '3+';
+  document.getElementById('statBookings').textContent = '50+';
+}
+
+/* ───────────────────────────────────────────
+   FIRESTORE: LOAD BARBERS
+   ─────────────────────────────────────────── */
+async function loadBarbers() {
+  if (!db) return;
+  try {
+    const snap = await db.collection('barbers').orderBy('createdAt','desc').get();
+    allBarbers = snap.docs.map(d => ({id:d.id,...d.data()}));
+    filteredBarbers = [...allBarbers];
+    renderBarberGrid('barbersGrid', filteredBarbers);
+  } catch(e) {
+    console.error(e);
+    renderMockBarbers();
+  }
+}
+
+async function loadStats() {
+  if (!db) return;
+  try {
+    const [barberSnap, bookingSnap] = await Promise.all([
+      db.collection('barbers').get(),
+      db.collection('bookings').get()
+    ]);
+    document.getElementById('statBarbers').textContent = barberSnap.size;
+    document.getElementById('statBookings').textContent = bookingSnap.size;
+  } catch(e) {}
+}
+
+/* ───────────────────────────────────────────
+   RENDER BARBER CARD
+   ─────────────────────────────────────────── */
+function renderBarberGrid(containerId, barbers) {
+  const grid = document.getElementById(containerId);
+  if (!barbers.length) {
+    grid.innerHTML = '<div class="col-12 text-center py-5 text-blade"><i class="bi bi-search fs-2 d-block mb-2"></i>No barbers found.</div>';
+    return;
+  }
+  grid.innerHTML = barbers.map(b => barberCardHTML(b)).join('');
+}
+
+function barberCardHTML(b) {
+  const dayName = DAYS[new Date().getDay()-1] || 'Sunday';
+  const todayHours = b.hours && b.hours[dayName];
+  const isOpen = todayHours && todayHours.open;
+  const stars = '★'.repeat(Math.round(b.rating||0)) + '☆'.repeat(5-Math.round(b.rating||0));
+  const logoHtml = b.logoUrl
+    ? `<img src="${b.logoUrl}" alt="logo" style="width:100%;height:100%;object-fit:cover">`
+    : `<i class="bi bi-scissors" style="font-size:1.4rem;color:var(--blade)"></i>`;
+  const bannerHtml = b.bannerUrl
+    ? `<img src="${b.bannerUrl}" alt="banner" style="width:100%;height:100%;object-fit:cover">`
+    : `<div style="width:100%;height:100%;background:linear-gradient(135deg,var(--mid),#1a0f00);display:flex;align-items:center;justify-content:center;"><span style="font-size:3rem;opacity:.15">✂</span></div>`;
+  const minPrice = b.services?.length ? Math.min(...b.services.map(s=>s.price)) : null;
+
+  return `
+  <div class="col-sm-6 col-lg-4">
+    <div class="barber-card h-100" onclick="openBarberProfile('${b.id}')">
+      <div class="barber-card-banner">${bannerHtml}</div>
+      <div class="barber-card-body">
+        <div class="d-flex justify-content-between align-items-start">
+          <div class="barber-avatar">${logoHtml}</div>
+          <span class="badge rounded-pill mt-2 ${isOpen?'badge-open':'badge-closed'}">${isOpen?'Open':'Closed'}</span>
+        </div>
+        <div class="fw-600 mb-0" style="font-size:1rem">${b.shopName}</div>
+        <div class="text-blade mb-1" style="font-size:.8rem"><i class="bi bi-geo-alt me-1"></i>${b.region}</div>
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="rating-star" style="font-size:.85rem">${stars}</span>
+          <span class="text-blade" style="font-size:.75rem">(${b.reviewCount||0})</span>
+        </div>
+        <div class="d-flex justify-content-between align-items-center">
+          <div class="text-blade" style="font-size:.8rem">${b.services?.length||0} services${minPrice?` · from Rs ${minPrice}`:''}</div>
+          ${b.verified?'<span class="badge" style="background:rgba(212,131,26,.15);color:var(--amber-lt);border:1px solid rgba(212,131,26,.3);font-size:.7rem"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>':''}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ───────────────────────────────────────────
+   SEARCH + FILTER
+   ─────────────────────────────────────────── */
+function doHeroSearch() {
+  const q = document.getElementById('heroSearch').value.trim();
+  document.getElementById('searchInput').value = q;
+  showView('search');
+  loadSearchBarbers(q);
+}
+
+function doSearch() {
+  const q = document.getElementById('searchInput').value.trim();
+  const region = document.getElementById('searchRegion').value;
+  loadSearchBarbers(q, region);
+}
+
+function loadSearchBarbers(q='', region='') {
+  let results = allBarbers.length ? allBarbers : MOCK_BARBERS;
+  if (q) {
+    const ql = q.toLowerCase();
+    results = results.filter(b =>
+      b.shopName?.toLowerCase().includes(ql) ||
+      b.region?.toLowerCase().includes(ql) ||
+      b.ownerName?.toLowerCase().includes(ql) ||
+      b.services?.some(s => s.name.toLowerCase().includes(ql))
+    );
+  }
+  if (region) results = results.filter(b => b.region === region);
+  renderBarberGrid('searchGrid', results);
+}
+
+function filterBarbers(region) {
+  filteredBarbers = region ? allBarbers.filter(b => b.region===region) : [...allBarbers];
+  renderBarberGrid('barbersGrid', filteredBarbers);
+}
+
+function sortBarbers(by) {
+  const list = [...filteredBarbers];
+  if (by==='rating') list.sort((a,b)=>(b.rating||0)-(a.rating||0));
+  else if (by==='name') list.sort((a,b)=>a.shopName.localeCompare(b.shopName));
+  else list.sort((a,b)=>(b.createdAt?.toDate?.()||0)-(a.createdAt?.toDate?.()||0));
+  renderBarberGrid('barbersGrid', list);
+}
+
+/* ───────────────────────────────────────────
+   BARBER PROFILE PAGE
+   ─────────────────────────────────────────── */
+async function openBarberProfile(id) {
+  showView('profile');
+  const page = document.getElementById('profilePage');
+  page.innerHTML = '<div class="text-center py-5"><div class="spinner-border spinner-amber"></div></div>';
+
+  let barber = allBarbers.find(b=>b.id===id) || MOCK_BARBERS.find(b=>b.id===id);
+  if (!barber && db) {
+    try { const d = await db.collection('barbers').doc(id).get(); barber = {id,...d.data()}; } catch(e){}
+  }
+  if (!barber) { page.innerHTML = '<div class="text-center py-5 text-blade">Barber not found.</div>'; return; }
+
+  selectedBarber = barber;
+
+  const dayName = DAYS[new Date().getDay()-1] || 'Sunday';
+  const todayHours = barber.hours?.[dayName];
+  const isOpen = todayHours?.open;
+
+  const servicesHTML = (barber.services||[]).map(s=>`
+    <div class="service-item">
+      <div>
+        <div class="fw-600">${s.name}</div>
+        <div class="text-blade" style="font-size:.8rem"><i class="bi bi-clock me-1"></i>${s.duration} min</div>
+      </div>
+      <div class="service-price">Rs ${s.price}</div>
+    </div>`).join('');
+
+  const hoursHTML = DAYS.map(d=>{
+    const h = barber.hours?.[d];
+    return `<div class="d-flex justify-content-between py-1" style="border-bottom:1px solid rgba(255,255,255,.05)">
+      <span style="min-width:100px;font-weight:${d===dayName?'600':'400'};color:${d===dayName?'var(--amber)':'inherit'}">${d}</span>
+      <span class="${h?.open?'text-cream':'text-blade'}">${h?.open?`${h.from} – ${h.to}`:'Closed'}</span>
+    </div>`;
+  }).join('');
+
+  const photosHTML = (barber.shopPhotos||[]).slice(0,6).map(url=>`
+    <div class="col-4 col-md-3">
+      <img src="${url}" class="photo-thumb" onclick="window.open('${url}')">
+    </div>`).join('');
+
+  page.innerHTML = `
+  <div class="mb-3">
+    <button class="btn btn-ghost btn-sm" onclick="history.back()"><i class="bi bi-arrow-left me-1"></i>Back</button>
+  </div>
+  <div class="card-dark overflow-hidden mb-4">
+    <div class="profile-hero">
+      ${barber.bannerUrl?`<img src="${barber.bannerUrl}" alt="banner">`:`<div style="width:100%;height:100%;background:linear-gradient(135deg,var(--mid),#1a0f00);display:flex;align-items:center;justify-content:center;font-size:6rem;opacity:.1">✂</div>`}
+    </div>
+    <div class="px-4 pb-4">
+      <div class="profile-logo">
+        ${barber.logoUrl?`<img src="${barber.logoUrl}">`:`<i class="bi bi-scissors"></i>`}
+      </div>
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+        <div>
+          <h2 class="mb-1" style="font-family:var(--font-serif)">${barber.shopName} ${barber.verified?'<span class="text-amber" title="Verified"><i class="bi bi-patch-check-fill"></i></span>':''}</h2>
+          <div class="text-blade"><i class="bi bi-geo-alt me-1"></i>${barber.address}, ${barber.region}</div>
+        </div>
+        <div class="d-flex gap-2">
+          <span class="badge rounded-pill ${isOpen?'badge-open':'badge-closed'} fs-6 px-3 py-2">${isOpen?'Open Now':'Closed'}</span>
+          <button class="btn btn-amber px-4" onclick="openBookingModal()"><i class="bi bi-calendar-plus me-2"></i>Book Now</button>
+        </div>
+      </div>
+      ${barber.about?`<p class="text-blade mb-3">${barber.about}</p>`:''}
+      <div class="d-flex gap-3 flex-wrap">
+        <a href="tel:${barber.phone}" class="btn btn-ghost btn-sm"><i class="bi bi-telephone me-1"></i>${barber.phone}</a>
+        ${barber.whatsapp?`<a href="https://wa.me/${barber.whatsapp.replace(/\D/g,'')}" target="_blank" class="btn btn-whatsapp btn-sm px-3"><i class="bi bi-whatsapp me-1"></i>WhatsApp</a>`:''}
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <!-- Services -->
+      <div class="card-dark p-4 mb-4">
+        <h5 class="mb-3"><i class="bi bi-scissors me-2 text-amber"></i>Services</h5>
+        ${servicesHTML||'<div class="text-blade">No services listed.</div>'}
+      </div>
+      <!-- Photos -->
+      ${barber.shopPhotos?.length?`
+      <div class="card-dark p-4">
+        <h5 class="mb-3"><i class="bi bi-images me-2 text-amber"></i>Gallery</h5>
+        <div class="row g-2">${photosHTML}</div>
+      </div>`:''}
+    </div>
+    <div class="col-lg-4">
+      <!-- Hours -->
+      <div class="card-dark p-4 mb-4">
+        <h5 class="mb-3"><i class="bi bi-clock me-2 text-amber"></i>Opening Hours</h5>
+        ${hoursHTML}
+      </div>
+      <!-- Contact -->
+      <div class="card-dark p-4">
+        <h5 class="mb-3"><i class="bi bi-person-lines-fill me-2 text-amber"></i>Contact</h5>
+        <div class="text-blade" style="font-size:.88rem">Owner: <span class="text-cream">${barber.ownerName}</span></div>
+        ${barber.year?`<div class="text-blade mt-1" style="font-size:.88rem">Est. <span class="text-cream">${barber.year}</span></div>`:''}
+        <button class="btn btn-amber w-100 mt-3" onclick="openBookingModal()"><i class="bi bi-calendar-plus me-2"></i>Book Appointment</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ───────────────────────────────────────────
+   BOOKING FLOW
+   ─────────────────────────────────────────── */
+function openBookingModal() {
+  if (!selectedBarber) return;
+  selectedService = null;
+  selectedSlot = null;
+
+  document.getElementById('bkBarberName').textContent = selectedBarber.shopName;
+  document.getElementById('bkBarberArea').textContent = selectedBarber.region;
+  if (selectedBarber.logoUrl) {
+    document.getElementById('bkBarberLogo').innerHTML = `<img src="${selectedBarber.logoUrl}" style="width:100%;height:100%;object-fit:cover">`;
+  }
+
+  // Pre-fill user name/phone if logged in
+  if (currentUser) {
+    document.getElementById('bkCustomerName').value = currentUser.displayName||'';
+    document.getElementById('bkCustomerPhone').value = '';
+  }
+
+  // Set min date = today
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('bkDate').value = today;
+  document.getElementById('bkDate').min = today;
+
+  // Services
+  const list = document.getElementById('bkServiceList');
+  list.innerHTML = (selectedBarber.services||[]).map((s,i)=>`
+    <div class="col-12">
+      <div class="service-item cursor-pointer" onclick="selectService(${i})" id="svc_${i}" style="transition:all .15s">
+        <div>
+          <div class="fw-600">${s.name}</div>
+          <div class="text-blade" style="font-size:.8rem"><i class="bi bi-clock me-1"></i>${s.duration} min</div>
+        </div>
+        <div class="service-price">Rs ${s.price}</div>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('bkError').classList.add('d-none');
+  document.getElementById('bkSummary').classList.add('d-none');
+  document.getElementById('bkTimeSlots').innerHTML = '<div class="text-blade" style="font-size:.87rem">Select a service first.</div>';
+
+  new bootstrap.Modal(document.getElementById('bookingModal')).show();
+  loadTimeSlots();
+}
+
+function selectService(i) {
+  selectedService = selectedBarber.services[i];
+  document.querySelectorAll('[id^=svc_]').forEach(el => el.style.borderColor='');
+  document.getElementById('svc_'+i).style.borderColor = 'var(--amber)';
+  document.getElementById('svc_'+i).style.background = 'rgba(212,131,26,.08)';
+  updateBookingSummary();
+  loadTimeSlots();
+}
+
+async function loadTimeSlots() {
+  if (!selectedBarber) return;
+  const dateVal = document.getElementById('bkDate').value;
+  if (!dateVal) return;
+
+  const d = new Date(dateVal);
+  const dayName = DAYS[d.getDay()===0?6:d.getDay()-1];
+  const hours = selectedBarber.hours?.[dayName];
+
+  if (!hours?.open) {
+    document.getElementById('bkTimeSlots').innerHTML = '<div class="text-blade">Closed on this day.</div>';
+    return;
+  }
+
+  // Generate slots every 30 min
+  const slots = generateSlots(hours.from, hours.to);
+
+  // Fetch existing bookings
+  let bookedSlots = [];
+  if (db) {
+    try {
+      const snap = await db.collection('bookings')
+        .where('barberId','==',selectedBarber.id)
+        .where('date','==',dateVal)
+        .get();
+      bookedSlots = snap.docs.map(d=>d.data().time);
+    } catch(e){}
+  }
+
+  selectedSlot = null;
+  document.getElementById('bkTimeSlots').innerHTML = slots.map(s=>`
+    <div class="time-slot ${bookedSlots.includes(s)?'booked':''}" onclick="selectSlot(this,'${s}')">${s}</div>
+  `).join('');
+}
+
+function generateSlots(from, to) {
+  const slots = [];
+  let [h,m] = from.split(':').map(Number);
+  const [eh,em] = to.split(':').map(Number);
+  while (h*60+m < eh*60+em-29) {
+    slots.push(`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`);
+    m += 30; if (m>=60){m-=60;h++;}
+  }
+  return slots;
+}
+
+function generateSlots(from,to) {
+  const slots=[];
+  let [h,m]=from.split(':').map(Number);
+  const [eh,em]=to.split(':').map(Number);
+  while(h*60+m<eh*60+em-29){
+    slots.push(`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`);
+    m+=30;if(m>=60){m-=60;h++;}
+  }
+  return slots;
+}
+
+function selectSlot(el, time) {
+  if (el.classList.contains('booked')) return;
+  document.querySelectorAll('#bkTimeSlots .time-slot').forEach(s=>s.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedSlot = time;
+  updateBookingSummary();
+}
+
+function updateBookingSummary() {
+  if (selectedService && selectedSlot) {
+    const dateVal = document.getElementById('bkDate').value;
+    document.getElementById('bkSumService').textContent = selectedService.name;
+    document.getElementById('bkSumTime').textContent = `${dateVal} at ${selectedSlot}`;
+    document.getElementById('bkSumPrice').textContent = `Rs ${selectedService.price}`;
+    document.getElementById('bkSummary').classList.remove('d-none');
+  }
+}
+
+async function confirmBooking() {
+  const name = document.getElementById('bkCustomerName').value.trim();
+  const phone = document.getElementById('bkCustomerPhone').value.trim();
+  const dateVal = document.getElementById('bkDate').value;
+  const notes = document.getElementById('bkNotes').value.trim();
+  const errEl = document.getElementById('bkError');
+
+  errEl.classList.add('d-none');
+
+  if (!selectedService) { showBookingError('Please select a service.'); return; }
+  if (!selectedSlot)    { showBookingError('Please select a time slot.'); return; }
+  if (!name)            { showBookingError('Please enter your name.'); return; }
+  if (!phone)           { showBookingError('Please enter your WhatsApp number.'); return; }
+
+  const booking = {
+    barberId:     selectedBarber.id,
+    barberName:   selectedBarber.shopName,
+    barberPhone:  selectedBarber.whatsapp || selectedBarber.phone,
+    customerName: name,
+    customerPhone:phone,
+    service:      selectedService.name,
+    price:        selectedService.price,
+    duration:     selectedService.duration,
+    date:         dateVal,
+    time:         selectedSlot,
+    notes,
+    status:       'confirmed',
+    userId:       currentUser?.uid || 'guest',
+    createdAt:    new Date()
+  };
+
+  try {
+    if (db) {
+      const ref = await db.collection('bookings').add(booking);
+      booking.id = ref.id;
+    } else {
+      booking.id = 'demo_' + Date.now();
+    }
+  } catch(e) {
+    console.error(e);
+  }
+
+  currentBooking = booking;
+
+  bootstrap.Modal.getInstance(document.getElementById('bookingModal'))?.hide();
+
+  // Show confirmation
+  document.getElementById('confirmDetails').innerHTML = `
+    <div class="d-flex justify-content-between mb-1"><span class="text-blade">Shop:</span><span class="fw-600">${booking.barberName}</span></div>
+    <div class="d-flex justify-content-between mb-1"><span class="text-blade">Service:</span><span>${booking.service}</span></div>
+    <div class="d-flex justify-content-between mb-1"><span class="text-blade">Date:</span><span>${booking.date}</span></div>
+    <div class="d-flex justify-content-between mb-1"><span class="text-blade">Time:</span><span>${booking.time}</span></div>
+    <div class="d-flex justify-content-between"><span class="text-blade">Price:</span><span class="text-amber fw-600">Rs ${booking.price}</span></div>`;
+
+  new bootstrap.Modal(document.getElementById('confirmationModal')).show();
+  toast('✅ Booking confirmed!');
+}
+
+function showBookingError(msg) {
+  const el = document.getElementById('bkError');
+  el.textContent = msg;
+  el.classList.remove('d-none');
+}
+
+function sendWhatsApp() {
+  if (!currentBooking) return;
+  const b = currentBooking;
+  const msg = encodeURIComponent(
+    `✂️ *Booking Confirmation — BarberMU*\n\n` +
+    `📍 *Shop:* ${b.barberName}\n` +
+    `💈 *Service:* ${b.service}\n` +
+    `📅 *Date:* ${b.date}\n` +
+    `⏰ *Time:* ${b.time}\n` +
+    `💰 *Price:* Rs ${b.price}\n` +
+    `👤 *Name:* ${b.customerName}\n` +
+    `${b.notes?`📝 *Notes:* ${b.notes}\n`:''}\n` +
+    `Booked via BarberMU 🇲🇺`
+  );
+  const phone = b.barberPhone?.replace(/\D/g,'') || '';
+  window.open(`https://wa.me/${phone}?text=${msg}`, '_blank');
+}
+
+/* ───────────────────────────────────────────
+   AUTH
+   ─────────────────────────────────────────── */
+function openAuthModal(tab='login') {
+  switchAuthTab(tab);
+  new bootstrap.Modal(document.getElementById('authModal')).show();
+}
+
+function switchAuthTab(tab, el) {
+  document.getElementById('authLogin').classList.toggle('d-none', tab!=='login');
+  document.getElementById('authRegister').classList.toggle('d-none', tab!=='register');
+  document.getElementById('authError').classList.add('d-none');
+  document.querySelectorAll('#authTabs .nav-link').forEach(l=>l.classList.remove('active'));
+  if (el) el.classList.add('active');
+  else document.querySelector(`#authTabs .nav-link:${tab==='login'?'first':'last'}-child`).classList.add('active');
+}
+
+async function loginUser() {
+  if (!auth) { toast('Firebase not configured. Please set up Firebase first.','warning'); return; }
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass  = document.getElementById('loginPassword').value;
+  try {
+    await auth.signInWithEmailAndPassword(email, pass);
+    bootstrap.Modal.getInstance(document.getElementById('authModal'))?.hide();
+    toast('✅ Welcome back!');
+  } catch(e) {
+    showAuthError(friendlyFirebaseError(e.code));
+  }
+}
+
+async function registerUser() {
+  if (!auth) { toast('Firebase not configured.','warning'); return; }
+  const name  = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const pass  = document.getElementById('regPassword').value;
+  const role  = document.getElementById('regRole').value;
+  if (!name||!email||!pass) { showAuthError('Please fill in all fields.'); return; }
+  try {
+    const cred = await auth.createUserWithEmailAndPassword(email, pass);
+    await cred.user.updateProfile({displayName:name});
+    await db.collection('users').doc(cred.user.uid).set({name,email,role,createdAt:new Date()});
+    bootstrap.Modal.getInstance(document.getElementById('authModal'))?.hide();
+    toast('✅ Account created!');
+    if (role==='barber') setTimeout(openRegisterBarber, 500);
+  } catch(e) {
+    showAuthError(friendlyFirebaseError(e.code));
+  }
+}
+
+async function resetPassword() {
+  if (!auth) return;
+  const email = document.getElementById('loginEmail').value.trim();
+  if (!email) { showAuthError('Enter your email first.'); return; }
+  try { await auth.sendPasswordResetEmail(email); toast('📧 Reset email sent!'); } catch(e) { showAuthError(friendlyFirebaseError(e.code)); }
+}
+
+function signOutUser() {
+  if (auth) auth.signOut();
+  toast('Signed out.');
+  showView('home');
+}
+
+function showAuthError(msg) {
+  const el = document.getElementById('authError');
+  el.textContent = msg;
+  el.classList.remove('d-none');
+}
+
+function friendlyFirebaseError(code) {
+  const map = {
+    'auth/user-not-found':'No account found with this email.',
+    'auth/wrong-password':'Incorrect password.',
+    'auth/email-already-in-use':'This email is already registered.',
+    'auth/weak-password':'Password must be at least 6 characters.',
+    'auth/invalid-email':'Please enter a valid email address.'
+  };
+  return map[code] || 'Something went wrong. Please try again.';
+}
+
+/* ───────────────────────────────────────────
+   BARBER REGISTRATION
+   ─────────────────────────────────────────── */
+function openRegisterBarber() {
+  if (!currentUser) { openAuthModal('register'); return; }
+  regCurrentStep = 1;
+  showRegStep(1);
+  buildHoursGrid();
+  new bootstrap.Modal(document.getElementById('registerBarberModal')).show();
+}
+
+function buildHoursGrid() {
+  const c = document.getElementById('hoursContainer');
+  c.innerHTML = DAYS.map(d=>`
+    <div class="hours-row mb-1">
+      <div class="form-check d-flex align-items-center gap-2">
+        <input class="form-check-input" type="checkbox" id="ho_${d}" checked style="accent-color:var(--amber)">
+        <label class="form-check-label text-cream" for="ho_${d}" style="font-size:.88rem">${d.slice(0,3)}</label>
+      </div>
+      <input type="time" class="form-control form-control-dark form-control-sm" id="hf_${d}" value="09:00">
+      <input type="time" class="form-control form-control-dark form-control-sm" id="ht_${d}" value="18:00">
+      <div style="font-size:.75rem;color:var(--blade)">to</div>
+    </div>`).join('');
+}
+
+function addServiceRow() {
+  const c = document.getElementById('servicesContainer');
+  const div = document.createElement('div');
+  div.className = 'd-flex gap-2 mb-2';
+  div.innerHTML = `<input type="text" class="form-control form-control-dark service-name" placeholder="Service name">
+    <input type="number" class="form-control form-control-dark service-price" placeholder="Price (Rs)" style="max-width:120px">
+    <input type="number" class="form-control form-control-dark service-duration" placeholder="Mins" style="max-width:80px">
+    <button class="btn btn-ghost btn-sm" onclick="removeServiceRow(this)"><i class="bi bi-trash"></i></button>`;
+  c.appendChild(div);
+}
+
+function removeServiceRow(btn) {
+  const rows = document.querySelectorAll('#servicesContainer .d-flex');
+  if (rows.length > 1) btn.closest('.d-flex').remove();
+}
+
+function previewLogo(input) {
+  const f = input.files[0]; if(!f) return;
+  photoFiles.logo = f;
+  const url = URL.createObjectURL(f);
+  document.getElementById('logoPreview').innerHTML = `<img src="${url}" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid var(--amber)">`;
+}
+
+function previewBanner(input) {
+  const f = input.files[0]; if(!f) return;
+  photoFiles.banner = f;
+  const url = URL.createObjectURL(f);
+  document.getElementById('bannerPreview').innerHTML = `<img src="${url}" style="width:100%;height:100px;object-fit:cover;border-radius:8px">`;
+}
+
+function previewShopPhotos(input) {
+  photoFiles.shop = Array.from(input.files).slice(0,6);
+  const preview = document.getElementById('shopPhotosPreview');
+  preview.innerHTML = photoFiles.shop.map(f=>`
+    <div class="col-4 col-md-3">
+      <img src="${URL.createObjectURL(f)}" class="photo-thumb">
+    </div>`).join('');
+}
+
+function regNext() {
+  if (regCurrentStep===1) {
+    if (!validateRegStep1()) return;
+    regCurrentStep=2;
+  } else if (regCurrentStep===2) {
+    regCurrentStep=3;
+  }
+  showRegStep(regCurrentStep);
+}
+
+function regPrev() {
+  if (regCurrentStep>1) { regCurrentStep--; showRegStep(regCurrentStep); }
+}
+
+function showRegStep(n) {
+  [1,2,3].forEach(i=>{
+    document.getElementById('regStep'+i).classList.toggle('d-none', i!==n);
+    const dot = document.getElementById('regStep'+i+'dot');
+    dot.classList.toggle('active', i===n);
+    dot.classList.toggle('done', i<n);
+  });
+  document.getElementById('regPrevBtn').style.display = n>1?'':'none';
+  document.getElementById('regNextBtn').classList.toggle('d-none', n===3);
+  document.getElementById('regSubmitBtn').classList.toggle('d-none', n!==3);
+}
+
+function validateRegStep1() {
+  const fields = ['rShopName','rOwnerName','rPhone','rAddress','rRegion'];
+  for (const f of fields) {
+    if (!document.getElementById(f).value.trim()) {
+      toast('❌ Please fill in all required fields.','danger');
+      document.getElementById(f).focus();
+      return false;
+    }
+  }
+  return true;
+}
+
+async function uploadFile(file, path) {
+  if (!storage || !file) return null;
+  try {
+    const ref = storage.ref(path);
+    await ref.put(file);
+    return await ref.getDownloadURL();
+  } catch(e) { console.error('Upload failed',e); return null; }
+}
+
+async function submitBarberRegistration() {
+  const btn = document.getElementById('regSubmitBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving…';
+
+  // Collect services
+  const services = [];
+  document.querySelectorAll('#servicesContainer .d-flex').forEach(row=>{
+    const name = row.querySelector('.service-name')?.value.trim();
+    const price = +row.querySelector('.service-price')?.value;
+    const duration = +row.querySelector('.service-duration')?.value||30;
+    if (name && price) services.push({name,price,duration});
+  });
+
+  // Collect hours
+  const hours = {};
+  DAYS.forEach(d=>{
+    const open = document.getElementById('ho_'+d)?.checked;
+    hours[d] = {
+      open: !!open,
+      from: document.getElementById('hf_'+d)?.value||'09:00',
+      to:   document.getElementById('ht_'+d)?.value||'18:00'
+    };
+  });
+
+  // Upload images
+  const uid = currentUser?.uid || 'anon';
+  let logoUrl='', bannerUrl='', shopPhotos=[];
+  if (storage) {
+    if (photoFiles.logo)   logoUrl   = await uploadFile(photoFiles.logo,   `barbers/${uid}/logo`);
+    if (photoFiles.banner) bannerUrl = await uploadFile(photoFiles.banner, `barbers/${uid}/banner`);
+    shopPhotos = await Promise.all(photoFiles.shop.map((f,i)=>uploadFile(f,`barbers/${uid}/shop_${i}`)));
+    shopPhotos = shopPhotos.filter(Boolean);
+  }
+
+  const data = {
+    shopName:   document.getElementById('rShopName').value.trim(),
+    ownerName:  document.getElementById('rOwnerName').value.trim(),
+    phone:      document.getElementById('rPhone').value.trim(),
+    whatsapp:   document.getElementById('rWhatsapp').value.trim(),
+    address:    document.getElementById('rAddress').value.trim(),
+    region:     document.getElementById('rRegion').value,
+    year:       document.getElementById('rYear').value||'',
+    about:      document.getElementById('rAbout').value.trim(),
+    services,
+    hours,
+    logoUrl:    logoUrl||'',
+    bannerUrl:  bannerUrl||'',
+    shopPhotos,
+    rating: 0,
+    reviewCount: 0,
+    verified: false,
+    userId: uid,
+    createdAt: new Date()
+  };
+
+  try {
+    if (db) {
+      const ref = await db.collection('barbers').add(data);
+      data.id = ref.id;
+    } else {
+      data.id = 'local_'+Date.now();
+    }
+    allBarbers.unshift(data);
+    filteredBarbers = [...allBarbers];
+    renderBarberGrid('barbersGrid', filteredBarbers);
+    bootstrap.Modal.getInstance(document.getElementById('registerBarberModal'))?.hide();
+    toast('✅ Shop registered successfully!');
+    setTimeout(()=>showView('dashboard'), 600);
+  } catch(e) {
+    console.error(e);
+    toast('❌ Error saving. Check console.','danger');
+    btn.disabled=false;
+    btn.innerHTML='<i class="bi bi-check-lg me-1"></i>Register Shop';
+  }
+}
+
+/* ───────────────────────────────────────────
+   BARBER DASHBOARD
+   ─────────────────────────────────────────── */
+let currentDashTab = 'overview';
+let myBarber = null;
+
+async function loadDashboard() {
+  if (!currentUser) { openAuthModal('login'); showView('home'); return; }
+  if (!db) { renderDashContent(demoDashHtml()); return; }
+
+  try {
+    const snap = await db.collection('barbers').where('userId','==',currentUser.uid).get();
+    if (snap.empty) {
+      renderDashContent(`<div class="text-center py-5">
+        <i class="bi bi-shop fs-1 text-amber d-block mb-3"></i>
+        <h5>No shop registered yet</h5>
+        <p class="text-blade">Register your barbershop to start accepting bookings.</p>
+        <button class="btn btn-amber px-4" onclick="openRegisterBarber()">Register My Shop</button>
+      </div>`);
+      return;
+    }
+    myBarber = {id:snap.docs[0].id,...snap.docs[0].data()};
+    dashTab(currentDashTab);
+  } catch(e) { renderDashContent('<div class="text-blade text-center py-4">Error loading dashboard. Check Firebase configuration.</div>'); }
+}
+
+function dashTab(tab, el) {
+  currentDashTab = tab;
+  document.querySelectorAll('.admin-nav-link').forEach(l=>l.classList.remove('active'));
+  if (el) el.classList.add('active');
+  if (!myBarber && tab!=='overview') { loadDashboard(); return; }
+  switch(tab) {
+    case 'overview':  renderDashOverview(); break;
+    case 'bookings':  renderDashBookings(); break;
+    case 'services':  renderDashServices(); break;
+    case 'hours':     renderDashHours(); break;
+    case 'photos':    renderDashPhotos(); break;
+    case 'profile':   renderDashProfile(); break;
+  }
+}
+function dashTabMobile(v) { dashTab(v); }
+
+function renderDashContent(html) {
+  document.getElementById('dashContent').innerHTML = html;
+}
+
+function demoDashHtml() {
+  return `<div class="text-center py-5"><i class="bi bi-cloud-slash fs-2 text-amber mb-3 d-block"></i><h6>Firebase not connected</h6><p class="text-blade">Configure Firebase to use the dashboard.</p><button class="btn btn-amber" onclick="showConfigModal()">Configure Firebase</button></div>`;
+}
+
+async function renderDashOverview() {
+  if (!myBarber) { renderDashContent(demoDashHtml()); return; }
+  let bookingCount=0, upcoming=[];
+  try {
+    const snap = await db.collection('bookings').where('barberId','==',myBarber.id).orderBy('date','desc').limit(50).get();
+    bookingCount = snap.size;
+    const today = new Date().toISOString().split('T')[0];
+    upcoming = snap.docs.filter(d=>d.data().date>=today).slice(0,5).map(d=>({id:d.id,...d.data()}));
+  } catch(e){}
+
+  renderDashContent(`
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <h4 class="mb-0">${myBarber.shopName}</h4>
+      <div class="text-blade" style="font-size:.85rem"><i class="bi bi-geo-alt me-1"></i>${myBarber.region}</div>
+    </div>
+    <button class="btn btn-outline-amber btn-sm" onclick="openBarberProfile('${myBarber.id}')"><i class="bi bi-eye me-1"></i>View Public Profile</button>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="card-dark p-3 text-center">
+        <div class="fs-2 fw-600 text-amber">${bookingCount}</div>
+        <div class="text-blade" style="font-size:.82rem">Total Bookings</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card-dark p-3 text-center">
+        <div class="fs-2 fw-600 text-amber">${upcoming.length}</div>
+        <div class="text-blade" style="font-size:.82rem">Upcoming</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card-dark p-3 text-center">
+        <div class="fs-2 fw-600 text-amber">${myBarber.services?.length||0}</div>
+        <div class="text-blade" style="font-size:.82rem">Services</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card-dark p-3 text-center">
+        <div class="fs-2 fw-600 text-amber">${myBarber.rating||'—'}</div>
+        <div class="text-blade" style="font-size:.82rem">Rating</div>
+      </div>
+    </div>
+  </div>
+
+  <h6 class="text-amber mb-3">Upcoming Appointments</h6>
+  ${upcoming.length ? upcoming.map(b=>`
+    <div class="service-item mb-2 flex-wrap gap-2">
+      <div>
+        <div class="fw-600">${b.customerName}</div>
+        <div class="text-blade" style="font-size:.8rem">${b.service} · ${b.date} at ${b.time}</div>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="text-amber">Rs ${b.price}</span>
+        ${b.customerPhone?`<a href="https://wa.me/${b.customerPhone.replace(/\D/g,'')}" target="_blank" class="btn btn-sm btn-whatsapp px-2"><i class="bi bi-whatsapp"></i></a>`:''}
+      </div>
+    </div>`).join('') : '<div class="text-blade">No upcoming bookings.</div>'}
+  `);
+}
+
+async function renderDashBookings() {
+  if (!myBarber) return;
+  let bookings = [];
+  try {
+    const snap = await db.collection('bookings').where('barberId','==',myBarber.id).orderBy('date','desc').limit(100).get();
+    bookings = snap.docs.map(d=>({id:d.id,...d.data()}));
+  } catch(e){}
+
+  renderDashContent(`
+  <h5 class="mb-4">All Bookings</h5>
+  <div class="table-responsive">
+    <table class="table" style="color:var(--cream);border-color:rgba(255,255,255,.07)">
+      <thead style="color:var(--blade);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em">
+        <tr><th>Customer</th><th>Service</th><th>Date</th><th>Time</th><th>Price</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        ${bookings.length ? bookings.map(b=>`
+          <tr style="border-color:rgba(255,255,255,.05)">
+            <td><div>${b.customerName}</div><div class="text-blade" style="font-size:.78rem">${b.customerPhone}</div></td>
+            <td>${b.service}</td>
+            <td>${b.date}</td>
+            <td>${b.time}</td>
+            <td class="text-amber">Rs ${b.price}</td>
+            <td><span class="badge badge-open">${b.status||'confirmed'}</span></td>
+            <td>${b.customerPhone?`<a href="https://wa.me/${b.customerPhone.replace(/\D/g,'')}" target="_blank" class="btn btn-sm btn-whatsapp px-2"><i class="bi bi-whatsapp"></i></a>`:''}</td>
+          </tr>`).join('') : '<tr><td colspan="7" class="text-center text-blade py-4">No bookings yet.</td></tr>'}
+      </tbody>
+    </table>
+  </div>`);
+}
+
+function renderDashServices() {
+  if (!myBarber) return;
+  const services = myBarber.services||[];
+  renderDashContent(`
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h5 class="mb-0">Services</h5>
+    <button class="btn btn-amber btn-sm" onclick="addDashService()"><i class="bi bi-plus me-1"></i>Add Service</button>
+  </div>
+  <div id="dashServicesList">
+    ${services.map((s,i)=>`
+      <div class="service-item mb-2" id="dsvc_${i}">
+        <div class="d-flex align-items-center gap-3">
+          <div>
+            <div class="fw-600">${s.name}</div>
+            <div class="text-blade" style="font-size:.8rem">${s.duration} min</div>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="service-price">Rs ${s.price}</span>
+          <button class="btn btn-ghost btn-sm px-2" onclick="deleteDashService(${i})"><i class="bi bi-trash text-danger"></i></button>
+        </div>
+      </div>`).join('')}
+    ${!services.length?'<div class="text-blade">No services yet. Add your first service.</div>':''}
+  </div>
+  <div id="addServiceForm" class="card-mid p-3 mt-3 d-none">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-5"><label class="form-label">Service Name</label><input type="text" class="form-control form-control-dark" id="newSvcName" placeholder="e.g. Fade"></div>
+      <div class="col-md-3"><label class="form-label">Price (Rs)</label><input type="number" class="form-control form-control-dark" id="newSvcPrice" placeholder="350"></div>
+      <div class="col-md-2"><label class="form-label">Mins</label><input type="number" class="form-control form-control-dark" id="newSvcDur" placeholder="30"></div>
+      <div class="col-md-2 d-flex gap-2">
+        <button class="btn btn-amber btn-sm w-100" onclick="saveDashService()">Save</button>
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('addServiceForm').classList.add('d-none')"><i class="bi bi-x"></i></button>
+      </div>
+    </div>
+  </div>`);
+}
+
+function addDashService() {
+  document.getElementById('addServiceForm').classList.remove('d-none');
+  document.getElementById('newSvcName').focus();
+}
+
+async function saveDashService() {
+  const name = document.getElementById('newSvcName').value.trim();
+  const price = +document.getElementById('newSvcPrice').value;
+  const duration = +document.getElementById('newSvcDur').value||30;
+  if (!name||!price) { toast('❌ Name and price required.','danger'); return; }
+  const services = [...(myBarber.services||[]), {name,price,duration}];
+  await updateMyBarber({services});
+  renderDashServices();
+  toast('✅ Service added!');
+}
+
+async function deleteDashService(i) {
+  if (!confirm('Delete this service?')) return;
+  const services = (myBarber.services||[]).filter((_,j)=>j!==i);
+  await updateMyBarber({services});
+  renderDashServices();
+  toast('Service removed.');
+}
+
+function renderDashHours() {
+  if (!myBarber) return;
+  const h = myBarber.hours||{};
+  renderDashContent(`
+  <h5 class="mb-4">Opening Hours</h5>
+  <div id="dashHoursGrid">
+    ${DAYS.map(d=>`
+      <div class="hours-row mb-2">
+        <div class="form-check d-flex align-items-center gap-2">
+          <input class="form-check-input" type="checkbox" id="dho_${d}" ${h[d]?.open?'checked':''} style="accent-color:var(--amber)">
+          <label class="form-check-label text-cream" for="dho_${d}" style="font-size:.88rem">${d.slice(0,3)}</label>
+        </div>
+        <input type="time" class="form-control form-control-dark form-control-sm" id="dhf_${d}" value="${h[d]?.from||'09:00'}">
+        <input type="time" class="form-control form-control-dark form-control-sm" id="dht_${d}" value="${h[d]?.to||'18:00'}">
+        <div style="font-size:.75rem;color:var(--blade)">to</div>
+      </div>`).join('')}
+  </div>
+  <button class="btn btn-amber mt-3 px-4" onclick="saveDashHours()"><i class="bi bi-save me-2"></i>Save Hours</button>`);
+}
+
+async function saveDashHours() {
+  const hours = {};
+  DAYS.forEach(d=>{
+    hours[d]={
+      open:!!document.getElementById('dho_'+d)?.checked,
+      from:document.getElementById('dhf_'+d)?.value||'09:00',
+      to:  document.getElementById('dht_'+d)?.value||'18:00'
+    };
+  });
+  await updateMyBarber({hours});
+  toast('✅ Hours saved!');
+}
+
+function renderDashPhotos() {
+  if (!myBarber) return;
+  const photos = myBarber.shopPhotos||[];
+  renderDashContent(`
+  <h5 class="mb-4">Shop Photos</h5>
+  <div class="row g-3 mb-4">
+    ${photos.map((url,i)=>`
+      <div class="col-4 col-md-3">
+        <div style="position:relative">
+          <img src="${url}" class="photo-thumb">
+          <button class="btn btn-ghost btn-sm" style="position:absolute;top:4px;right:4px;padding:2px 6px;background:rgba(0,0,0,.7)" onclick="deleteDashPhoto(${i})"><i class="bi bi-x text-danger"></i></button>
+        </div>
+      </div>`).join('')}
+    <div class="col-4 col-md-3">
+      <div class="upload-zone h-100" style="min-height:100px" onclick="document.getElementById('dashPhotoUpload').click()">
+        <i class="bi bi-plus-circle text-amber fs-4"></i>
+        <div class="text-blade mt-1" style="font-size:.78rem">Add Photo</div>
+      </div>
+      <input type="file" id="dashPhotoUpload" class="d-none" accept="image/*" multiple onchange="uploadDashPhotos(this)">
+    </div>
+  </div>
+  <div class="mb-4">
+    <h6 class="text-amber mb-2">Logo & Banner</h6>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="text-blade mb-1" style="font-size:.8rem">Logo</div>
+        ${myBarber.logoUrl?`<img src="${myBarber.logoUrl}" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid var(--amber)">`:'<div class="text-blade">No logo</div>'}
+        <div class="mt-2"><input type="file" id="dashLogo" class="d-none" accept="image/*" onchange="uploadDashLogo(this)"><button class="btn btn-ghost btn-sm" onclick="document.getElementById('dashLogo').click()"><i class="bi bi-upload me-1"></i>Change</button></div>
+      </div>
+      <div class="col-md-8">
+        <div class="text-blade mb-1" style="font-size:.8rem">Banner</div>
+        ${myBarber.bannerUrl?`<img src="${myBarber.bannerUrl}" style="width:100%;height:80px;object-fit:cover;border-radius:8px">`:'<div class="text-blade">No banner</div>'}
+        <div class="mt-2"><input type="file" id="dashBanner" class="d-none" accept="image/*" onchange="uploadDashBanner(this)"><button class="btn btn-ghost btn-sm" onclick="document.getElementById('dashBanner').click()"><i class="bi bi-upload me-1"></i>Change</button></div>
+      </div>
+    </div>
+  </div>`);
+}
+
+async function uploadDashPhotos(input) {
+  if (!storage||!myBarber) { toast('Storage not available.','warning'); return; }
+  const files = Array.from(input.files).slice(0,6);
+  toast('⬆️ Uploading photos…');
+  const urls = await Promise.all(files.map((f,i)=>uploadFile(f,`barbers/${myBarber.id}/shop_${Date.now()}_${i}`)));
+  const shopPhotos = [...(myBarber.shopPhotos||[]), ...urls.filter(Boolean)].slice(0,12);
+  await updateMyBarber({shopPhotos});
+  renderDashPhotos();
+  toast('✅ Photos uploaded!');
+}
+
+async function deleteDashPhoto(i) {
+  const shopPhotos = (myBarber.shopPhotos||[]).filter((_,j)=>j!==i);
+  await updateMyBarber({shopPhotos});
+  renderDashPhotos();
+  toast('Photo deleted.');
+}
+
+async function uploadDashLogo(input) {
+  if (!storage||!myBarber) return;
+  const url = await uploadFile(input.files[0],`barbers/${myBarber.id}/logo`);
+  if (url) { await updateMyBarber({logoUrl:url}); renderDashPhotos(); toast('✅ Logo updated!'); }
+}
+
+async function uploadDashBanner(input) {
+  if (!storage||!myBarber) return;
+  const url = await uploadFile(input.files[0],`barbers/${myBarber.id}/banner`);
+  if (url) { await updateMyBarber({bannerUrl:url}); renderDashPhotos(); toast('✅ Banner updated!'); }
+}
+
+function renderDashProfile() {
+  if (!myBarber) return;
+  const b = myBarber;
+  renderDashContent(`
+  <h5 class="mb-4">Shop Profile</h5>
+  <div class="row g-3">
+    <div class="col-md-6"><label class="form-label">Shop Name</label><input type="text" class="form-control form-control-dark" id="dp_shopName" value="${b.shopName||''}"></div>
+    <div class="col-md-6"><label class="form-label">Owner Name</label><input type="text" class="form-control form-control-dark" id="dp_ownerName" value="${b.ownerName||''}"></div>
+    <div class="col-md-6"><label class="form-label">Phone</label><input type="tel" class="form-control form-control-dark" id="dp_phone" value="${b.phone||''}"></div>
+    <div class="col-md-6"><label class="form-label">WhatsApp</label><input type="tel" class="form-control form-control-dark" id="dp_whatsapp" value="${b.whatsapp||''}"></div>
+    <div class="col-12"><label class="form-label">Address</label><input type="text" class="form-control form-control-dark" id="dp_address" value="${b.address||''}"></div>
+    <div class="col-md-6">
+      <label class="form-label">Region</label>
+      <select class="form-select form-select-dark" id="dp_region">
+        ${['Port Louis','Rose Hill','Curepipe','Quatre Bornes','Vacoas','Beau Bassin','Mahebourg','Grand Baie','Flic en Flac','Triolet','Goodlands','Other'].map(r=>`<option ${b.region===r?'selected':''}>${r}</option>`).join('')}
+      </select>
+    </div>
+    <div class="col-md-6"><label class="form-label">Year Established</label><input type="number" class="form-control form-control-dark" id="dp_year" value="${b.year||''}"></div>
+    <div class="col-12"><label class="form-label">About</label><textarea class="form-control form-control-dark" id="dp_about" rows="3">${b.about||''}</textarea></div>
+  </div>
+  <button class="btn btn-amber mt-4 px-4" onclick="saveDashProfile()"><i class="bi bi-save me-2"></i>Save Profile</button>`);
+}
+
+async function saveDashProfile() {
+  const data = {
+    shopName:  document.getElementById('dp_shopName').value.trim(),
+    ownerName: document.getElementById('dp_ownerName').value.trim(),
+    phone:     document.getElementById('dp_phone').value.trim(),
+    whatsapp:  document.getElementById('dp_whatsapp').value.trim(),
+    address:   document.getElementById('dp_address').value.trim(),
+    region:    document.getElementById('dp_region').value,
+    year:      document.getElementById('dp_year').value,
+    about:     document.getElementById('dp_about').value.trim()
+  };
+  await updateMyBarber(data);
+  toast('✅ Profile saved!');
+}
+
+async function updateMyBarber(data) {
+  Object.assign(myBarber, data);
+  if (db && myBarber.id) {
+    try { await db.collection('barbers').doc(myBarber.id).update(data); } catch(e) { console.error(e); }
+  }
+}
+
+/* ───────────────────────────────────────────
+   ADMIN PANEL
+   ─────────────────────────────────────────── */
+let currentAdminTab = 'barbers';
+
+async function loadAdminPanel() {
+  if (!currentUser) { openAuthModal('login'); showView('home'); return; }
+  adminTab('barbers');
+}
+
+function adminTab(tab, el) {
+  currentAdminTab = tab;
+  document.querySelectorAll('#view-admin .admin-nav-link').forEach(l=>l.classList.remove('active'));
+  if (el) el.classList.add('active');
+  switch(tab) {
+    case 'barbers':  renderAdminBarbers(); break;
+    case 'bookings': renderAdminBookings(); break;
+    case 'users':    renderAdminUsers(); break;
+    case 'stats':    renderAdminStats(); break;
+  }
+}
+
+async function renderAdminBarbers() {
+  let barbers = [];
+  if (db) {
+    try { const s = await db.collection('barbers').orderBy('createdAt','desc').get(); barbers = s.docs.map(d=>({id:d.id,...d.data()})); }
+    catch(e) { barbers = MOCK_BARBERS; }
+  } else barbers = MOCK_BARBERS;
+
+  document.getElementById('adminContent').innerHTML = `
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h5 class="mb-0">All Barbers (${barbers.length})</h5>
+  </div>
+  <div class="table-responsive">
+    <table class="table" style="color:var(--cream);border-color:rgba(255,255,255,.07)">
+      <thead style="color:var(--blade);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em">
+        <tr><th>Shop</th><th>Region</th><th>Owner</th><th>Services</th><th>Verified</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        ${barbers.map(b=>`
+          <tr style="border-color:rgba(255,255,255,.05)">
+            <td><div class="fw-600">${b.shopName}</div></td>
+            <td><span class="badge" style="background:rgba(255,255,255,.08)">${b.region}</span></td>
+            <td>${b.ownerName}</td>
+            <td>${b.services?.length||0}</td>
+            <td>
+              <span class="badge ${b.verified?'badge-open':'badge-closed'}">${b.verified?'Yes':'No'}</span>
+            </td>
+            <td>
+              <button class="btn btn-ghost btn-sm px-2" onclick="openBarberProfile('${b.id}')"><i class="bi bi-eye"></i></button>
+              <button class="btn btn-ghost btn-sm px-2" onclick="toggleVerified('${b.id}',${!b.verified})">${b.verified?'<i class="bi bi-x-circle text-danger"></i>':'<i class="bi bi-patch-check text-amber"></i>'}</button>
+              <button class="btn btn-ghost btn-sm px-2" onclick="deleteBarber('${b.id}')"><i class="bi bi-trash text-danger"></i></button>
+            </td>
+          </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+async function toggleVerified(id, state) {
+  if (!db) return;
+  try { await db.collection('barbers').doc(id).update({verified:state}); toast(state?'✅ Verified!':'Unverified.'); renderAdminBarbers(); }
+  catch(e) { toast('❌ Error.','danger'); }
+}
+
+async function deleteBarber(id) {
+  if (!confirm('Delete this barber? This cannot be undone.')) return;
+  if (!db) return;
+  try { await db.collection('barbers').doc(id).delete(); toast('Deleted.'); renderAdminBarbers(); }
+  catch(e) { toast('❌ Error.','danger'); }
+}
+
+async function renderAdminBookings() {
+  let bookings = [];
+  if (db) {
+    try { const s = await db.collection('bookings').orderBy('createdAt','desc').limit(100).get(); bookings = s.docs.map(d=>({id:d.id,...d.data()})); }
+    catch(e) {}
+  }
+  document.getElementById('adminContent').innerHTML = `
+  <h5 class="mb-4">All Bookings (${bookings.length})</h5>
+  <div class="table-responsive">
+    <table class="table" style="color:var(--cream);border-color:rgba(255,255,255,.07)">
+      <thead style="color:var(--blade);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em">
+        <tr><th>Shop</th><th>Customer</th><th>Service</th><th>Date</th><th>Time</th><th>Price</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        ${bookings.length?bookings.map(b=>`
+          <tr style="border-color:rgba(255,255,255,.05)">
+            <td>${b.barberName}</td>
+            <td><div>${b.customerName}</div><div class="text-blade" style="font-size:.75rem">${b.customerPhone}</div></td>
+            <td>${b.service}</td>
+            <td>${b.date}</td>
+            <td>${b.time}</td>
+            <td class="text-amber">Rs ${b.price}</td>
+            <td><span class="badge badge-open">${b.status||'confirmed'}</span></td>
+          </tr>`).join(''):'<tr><td colspan="7" class="text-center text-blade py-4">No bookings found.</td></tr>'}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+async function renderAdminUsers() {
+  let users = [];
+  if (db) {
+    try { const s = await db.collection('users').orderBy('createdAt','desc').get(); users = s.docs.map(d=>({id:d.id,...d.data()})); }
+    catch(e) {}
+  }
+  document.getElementById('adminContent').innerHTML = `
+  <h5 class="mb-4">Registered Users (${users.length})</h5>
+  <div class="table-responsive">
+    <table class="table" style="color:var(--cream);border-color:rgba(255,255,255,.07)">
+      <thead style="color:var(--blade);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em">
+        <tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th></tr>
+      </thead>
+      <tbody>
+        ${users.length?users.map(u=>`
+          <tr style="border-color:rgba(255,255,255,.05)">
+            <td>${u.name||'—'}</td>
+            <td>${u.email||'—'}</td>
+            <td><span class="badge" style="background:rgba(212,131,26,.15);color:var(--amber-lt)">${u.role||'customer'}</span></td>
+            <td style="font-size:.82rem">${u.createdAt?.toDate?u.createdAt.toDate().toLocaleDateString():'—'}</td>
+          </tr>`).join(''):'<tr><td colspan="4" class="text-center text-blade py-4">No users found.</td></tr>'}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+async function renderAdminStats() {
+  let barberCount=0, bookingCount=0, userCount=0;
+  if (db) {
+    try {
+      const [b,bk,u] = await Promise.all([
+        db.collection('barbers').get(),
+        db.collection('bookings').get(),
+        db.collection('users').get()
+      ]);
+      barberCount=b.size; bookingCount=bk.size; userCount=u.size;
+    } catch(e) {}
+  }
+  document.getElementById('adminContent').innerHTML = `
+  <h5 class="mb-4">Platform Statistics</h5>
+  <div class="row g-4">
+    <div class="col-md-4"><div class="card-dark p-4 text-center"><div class="display-brand" style="font-size:3rem;color:var(--amber)">${barberCount}</div><div class="text-blade">Barber Shops</div></div></div>
+    <div class="col-md-4"><div class="card-dark p-4 text-center"><div class="display-brand" style="font-size:3rem;color:var(--amber)">${bookingCount}</div><div class="text-blade">Total Bookings</div></div></div>
+    <div class="col-md-4"><div class="card-dark p-4 text-center"><div class="display-brand" style="font-size:3rem;color:var(--amber)">${userCount}</div><div class="text-blade">Registered Users</div></div></div>
+  </div>
+  <div class="card-dark p-4 mt-4">
+    <h6 class="mb-3 text-amber">Quick Actions</h6>
+    <div class="d-flex gap-2 flex-wrap">
+      <button class="btn btn-outline-amber btn-sm" onclick="adminTab('barbers')">Manage Barbers</button>
+      <button class="btn btn-outline-amber btn-sm" onclick="adminTab('bookings')">View Bookings</button>
+      <button class="btn btn-ghost btn-sm" onclick="showConfigModal()"><i class="bi bi-gear me-1"></i>Firebase Config</button>
+    </div>
+  </div>`;
+}
+
+/* ───────────────────────────────────────────
+   BOOT
+   ─────────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded', () => {
+  // Set today's date as min for booking
+  const today = new Date().toISOString().split('T')[0];
+  const bkDate = document.getElementById('bkDate');
+  if (bkDate) { bkDate.min = today; bkDate.value = today; }
+
+  loadSavedConfig();
+});
+</script>
+</body>
+</html>
